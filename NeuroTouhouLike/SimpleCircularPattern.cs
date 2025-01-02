@@ -6,7 +6,11 @@ using System.Threading.Tasks;
 
 namespace NeuroTouhouLike
 {
-    public class SimpleCircularPattern: IPattern
+    public class SimpleCircularPattern : IPattern
     {
+        public void Shoot()
+        {
+            throw new NotImplementedException();
+        }
     }
 }
