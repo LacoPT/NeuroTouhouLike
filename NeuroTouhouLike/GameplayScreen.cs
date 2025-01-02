@@ -16,7 +16,7 @@ namespace NeuroTouhouLike
         public Vector2 velocity;
     }
 
-    internal class GameplayScreen : IGameScreen
+    public class GameplayScreen : IGameScreen
     {
         //Constants
         const int PLAYER_HITBOX_SIZE = 8;
@@ -54,18 +54,20 @@ namespace NeuroTouhouLike
 
         Vector2 PlayerPos = StartPos;
         List<PlayerBullet> playerBullets = [];
+        List<EnemyBullet> enemyBullets = [];
+        List<Enemy> enemies = [];
         int fireFrames = 0;
 
-        public void SpawnEnemyBullet()
-        {
-        }
+        
         
         public void Draw()
         {
             Raylib.ClearBackground(Color.Black);
-            DrawUI();
+            DrawEnemyBullets();
+            DrawEnemies();
             DrawPlayerBullets();
             DrawPlayer();
+            DrawUI();
         }
 
         public void Proccess(float delta)
@@ -73,6 +75,41 @@ namespace NeuroTouhouLike
             PlayerControl(delta);
             PlayerShoot();
             UpdatePlayerBullets(delta);
+            UpdateEnemies();
+            UpdateEnemyBullets(delta);
+        }
+
+        public void SpawnEnemyBullet(EnemyBullet bullet)
+        {
+            enemyBullets.Add(bullet);
+        }
+
+        public void SpawnEnemy(Enemy enemy)
+        {
+            enemies.Add(enemy);
+            enemy.UpdatePosition(new Vector2(StartPos.X, StartPos.Y / 6 * 2));
+        }
+
+        private void UpdateEnemyBullets(float delta)
+        {
+            foreach(EnemyBullet bullet in enemyBullets)
+            {
+                bullet.Position += bullet.Velocity * delta;
+                enemyBullets = enemyBullets.Where(bullet =>
+                                                    bullet.Position.X >= MOSTLEFT - bullet.Raidus * 2
+                                                 && bullet.Position.X <= MOSTRIGHT + bullet.Raidus * 2
+                                                 && bullet.Position.Y >= MOSTTOP - bullet.Raidus * 2
+                                                 && bullet.Position.Y <= MOSTBOTTOM + bullet.Raidus * 2)
+                                                 .ToList();
+            }
+        }
+
+        private void UpdateEnemies()
+        {
+            foreach(Enemy enemy in enemies)
+            {
+                enemy.PatternTick();
+            }
         }
 
         private void UpdatePlayerBullets(float delta)
@@ -130,10 +167,10 @@ namespace NeuroTouhouLike
 
         void DrawUI()
         {
-            //TODO: Change the order of drawing: UI should be drawn later
-            Raylib.DrawRectangle(250, 0, GlobalVariables.WINDOW_WIDTH-500, GlobalVariables.WINDOW_HEIGTH, BGColor);
-            Raylib.DrawRectangle((int)ScreenBorders[0], (int)ScreenBorders[2], (int)SCREEN_WIDTH, (int)SCREEN_HEIGHT, Color.Black);
-            //There will be a place to draw a background
+            Raylib.DrawRectangle(250, 0, 100, GlobalVariables.WINDOW_HEIGTH, BGColor);
+            Raylib.DrawRectangle(250 + 100, 0, (int)SCREEN_WIDTH, 50, BGColor);
+            Raylib.DrawRectangle(250 + 100, GlobalVariables.WINDOW_HEIGTH - 50, (int)SCREEN_WIDTH, 50, BGColor);
+            Raylib.DrawRectangle(250 + 100 + (int)SCREEN_WIDTH, 0, GlobalVariables.WINDOW_WIDTH - 100 - (int)SCREEN_WIDTH - 500, GlobalVariables.WINDOW_HEIGTH, BGColor);
         }
 
         void DrawPlayer()
@@ -147,6 +184,22 @@ namespace NeuroTouhouLike
             {
                 Raylib.DrawCircleV(bullet.pos, PLAYER_BULLET_HITBOX_SIZE, Color.White);
             }
+        }
+
+        void DrawEnemies()
+        {
+            foreach(Enemy enemy in enemies)
+            {
+                Raylib.DrawCircleV(enemy.Position, enemy.HitboxSize, Color.Violet);
+            }
+        }
+
+        void DrawEnemyBullets()
+        {
+            foreach(EnemyBullet bullet in enemyBullets)
+            {
+                Raylib.DrawCircleV(bullet.Position, bullet.Raidus, Color.SkyBlue);
+            }    
         }
     }
 }

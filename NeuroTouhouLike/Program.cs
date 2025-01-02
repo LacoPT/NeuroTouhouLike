@@ -13,6 +13,9 @@ namespace NeuroTouhouLike
             Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
             Raylib.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, TITLE);
             Raylib.SetTargetFPS(60);
+            //TODO:Сделать это нормально, без лишних кастов
+            BulletHell.SetGameplayScreen((GameplayScreen)currentScreen);
+            BulletHell.SpawnEnemy(new Enemy());
 
             while (!Raylib.WindowShouldClose())
             {
