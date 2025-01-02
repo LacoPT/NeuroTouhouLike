@@ -237,6 +237,7 @@ namespace NeuroTouhouLike
         {
             string levelText = string.Format("Level: {0}", level);
             Raylib.DrawText(levelText, 675, 80, 20, Color.Green);
+        }
 
         void DrawEnemies()
         {

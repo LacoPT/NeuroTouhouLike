@@ -9,7 +9,6 @@ namespace NeuroTouhouLike
 {
     public class Enemy
     {
-        public readonly int HitboxSize;
         public readonly int HitboxSize = 50;
         public readonly Pattern pattern = new SimpleCircularPattern(8);
         public Vector2 Position { get; private set; }
