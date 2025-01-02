@@ -18,7 +18,7 @@ namespace NeuroTouhouLike
     internal class GameplayScreen : IGameScreen
     {
         //Constants
-        const int PLAYER_HITBOX_SIZE = 10;
+        const int PLAYER_HITBOX_SIZE = 8;
         const int PLAYER_BULLET_HITBOX_SIZE = 5;
         const int PLAYER_SPEED = 350;
         const int PLAYER_FIRERATE = 4;
