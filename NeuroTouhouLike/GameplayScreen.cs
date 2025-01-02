@@ -18,11 +18,12 @@ namespace NeuroTouhouLike
     public class GameplayScreen : IGameScreen
     {
         //Constants
-        const int PLAYER_HITBOX_SIZE = 6;
+        const int PLAYER_HITBOX_SIZE = 10;
         const int PLAYER_BULLET_HITBOX_SIZE = 5;
         const int PLAYER_SPEED = 350;
         const int PLAYER_FIRERATE = 4;
         const int PLAYER_BULLET_VELOCITY = 1200;
+        const int INITIAL_POWER_VELOCITY = -250;
         const float FOCUSED_SPEED_COEFF = 0.4f;
         readonly static Color BGColor = new(227, 122, 147, 255);
         readonly static Vector2[] Directions =
@@ -52,6 +53,9 @@ namespace NeuroTouhouLike
         readonly static Vector2 SCREEN_BORDER_MIN = new Vector2(MOSTLEFT, MOSTTOP);
         readonly static Vector2 SCREEN_BORDER_MAX = new Vector2(MOSTRIGHT, MOSTBOTTOM);
         readonly static Vector2 StartPos = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
+        readonly static Vector2 Gravity = new Vector2(0, 500);
+        readonly static Vector2 MinPowerVelocity = new Vector2(0, float.NegativeInfinity);
+        readonly static Vector2 MaxPowerVelocity = new Vector2(float.PositiveInfinity, 400);
 
         Vector2 PlayerPos = StartPos;
         List<PowerUp> powerUps = [];
@@ -60,10 +64,9 @@ namespace NeuroTouhouLike
         List<Enemy> enemies = [];
         int fireFrames = 0;
         bool collision = false;
-        int level = 0;
+        float percentPoint = 0.0f;
+        float point = 0;
 
-        
-        
         public void Draw()
         {
             Raylib.ClearBackground(Color.Black);
@@ -81,11 +84,12 @@ namespace NeuroTouhouLike
             PlayerControl(delta);
             PlayerShoot();
             UpdatePlayerBullets(delta);
-            PowerUpTest();
+            PowerUpTest(delta);
             PowerCollisionCheck();
             UpdateEnemies();
             UpdateEnemyBullets(delta);
             DebugButton();
+            UpdatePowerUp(delta);
         }
 
         public void SpawnEnemyBullet(EnemyBullet bullet)
@@ -184,15 +188,26 @@ namespace NeuroTouhouLike
 
             PlayerPos = Vector2.Clamp(PlayerPos, SCREEN_BORDER_MIN, SCREEN_BORDER_MAX);
         }
-        public void PowerUpTest()
+        public void PowerUpTest(float delta)
         {
             if (Raylib.IsKeyPressed(KeyboardKey.N))
             {
                 powerUps.Add(new PowerUp
                 {
                     Position = new Vector2 ( MOSTLEFT + SCREEN_WIDTH / 2, MOSTTOP + SCREEN_HEIGHT / 2 ),
-                    Active = true
+                    Active = true,
+                    VelocityPower = new Vector2(0, INITIAL_POWER_VELOCITY)
                 });
+            }
+        }
+        private void UpdatePowerUp(float delta)
+        {
+            foreach (var power in powerUps)
+            {
+                power.Position += power.VelocityPower * delta;
+                power.VelocityPower += Gravity * delta;
+                power.VelocityPower = Vector2.Clamp(power.VelocityPower, MinPowerVelocity, MaxPowerVelocity);
+                powerUps = powerUps.Where(power => power.Position.Y <= MOSTBOTTOM).ToList();
             }
         }
 
@@ -210,7 +225,9 @@ namespace NeuroTouhouLike
                 collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
                 if (collision == true){
                     power.Active = false;
-                    level++;
+                    percentPoint = (SCREEN_HEIGHT - power.Position.Y) / SCREEN_HEIGHT + 0.25f;
+                    point = 1000 * percentPoint;
+                    point = (float)Math.Round(point / 10) * 10;
                 }
             }
             powerUps = powerUps.Where(p => p.Active).ToList();
@@ -247,8 +264,8 @@ namespace NeuroTouhouLike
 
         void DrawLevel()
         {
-            string levelText = string.Format("Level: {0}", level);
-            Raylib.DrawText(levelText, 675, 80, 20, Color.Green);
+            string pointText = string.Format("Score: {0}", point);
+            Raylib.DrawText(pointText, 675, 80, 20, Color.Green);
         }
 
         void DrawEnemies()
