@@ -40,6 +40,8 @@ namespace NeuroTouhouLike
             50,
             1030
         ];
+
+        //Screen parameters
         readonly static float MOSTLEFT = ScreenBorders[0] + PLAYER_HITBOX_SIZE;
         readonly static float MOSTRIGHT = ScreenBorders[1] - PLAYER_HITBOX_SIZE;
         readonly static float MOSTTOP = ScreenBorders[2] + PLAYER_HITBOX_SIZE;
