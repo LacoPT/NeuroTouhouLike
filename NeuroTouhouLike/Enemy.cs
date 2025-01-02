@@ -9,6 +9,7 @@ namespace NeuroTouhouLike
 {
     public class Enemy
     {
+        public int HP { get; private set; } = 20;
         public readonly int HitboxSize = 50;
         public readonly Pattern pattern = new SimpleCircularPattern(8);
         public Vector2 Position { get; private set; }
@@ -21,6 +22,10 @@ namespace NeuroTouhouLike
         public void UpdatePosition(Vector2 newPos)
         {
             Position = newPos;
+        }
+        public void Hurt(int Amount)
+        {
+            HP -= Amount;
         }
     }
 }

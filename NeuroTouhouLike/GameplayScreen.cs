@@ -118,6 +118,7 @@ namespace NeuroTouhouLike
             foreach(Enemy enemy in enemies)
             {
                 enemy.PatternTick();
+                enemies = enemies.Where(enemy => enemy.HP > 0).ToList();
             }
         }
 
@@ -127,6 +128,14 @@ namespace NeuroTouhouLike
             {
                 bullet.pos += bullet.velocity * delta;
                 playerBullets = playerBullets.Where(bullet => bullet.pos.Y >= MOSTTOP).ToList();
+                foreach(var enemy in enemies)
+                {
+                    if (Raylib.CheckCollisionCircles(bullet.pos, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
+                    {
+                        bullet.pos = new Vector2(0, 0);
+                        enemy.Hurt(1);
+                    }
+                }
             }
         }
         private void PlayerShoot()
