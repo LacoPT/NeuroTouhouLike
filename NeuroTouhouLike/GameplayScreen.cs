@@ -18,7 +18,7 @@ namespace NeuroTouhouLike
     public class GameplayScreen : IGameScreen
     {
         //Constants
-        const int PLAYER_HITBOX_SIZE = 8;
+        const int PLAYER_HITBOX_SIZE = 6;
         const int PLAYER_BULLET_HITBOX_SIZE = 5;
         const int PLAYER_SPEED = 350;
         const int PLAYER_FIRERATE = 4;
@@ -166,6 +166,9 @@ namespace NeuroTouhouLike
                 Direction += Directions[3];
             }
             int focused = Raylib.IsKeyDown(KeyboardKey.LeftShift) ? 1 : 0;
+
+            if(Direction != Vector2.Zero)
+                Direction = Vector2.Normalize(Direction);
             PlayerPos += delta * Direction * PLAYER_SPEED * (1 - focused * FOCUSED_SPEED_COEFF);
 
             PlayerPos.X = Math.Clamp(PlayerPos.X, MOSTLEFT, MOSTRIGHT);
