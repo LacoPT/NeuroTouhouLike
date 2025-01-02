@@ -14,7 +14,8 @@ namespace NeuroTouhouLike
         public const int BULLET_SPEED = 300;
         public readonly int count = 5;
         readonly int cycleTime = 5;
-        readonly float RotationStep = MathF.PI / 12;
+        readonly int secondaryCycleTime = 1500; 
+        float RotationStep = MathF.PI / 12;
         float GlobalRotation = 0;
 
         public SimpleCircularPattern(int count)
@@ -26,7 +27,6 @@ namespace NeuroTouhouLike
         {
             if(FrameCount % cycleTime == 0)
             {
-                FrameCount = 0;
                 float rotationStep = MathF.PI * 2 / count;
                 for(int i = 0; i < count; i++)
                 {
@@ -38,10 +38,12 @@ namespace NeuroTouhouLike
                         ); 
                     BulletHell.SpawnBullet(bullet);
                 }
-                GlobalRotation += RotationStep + MathF.Sin(FrameCount/4);
+                RotationStep = MathF.Sin(MathF.PI * 2 * FrameCount / secondaryCycleTime);
+                GlobalRotation += RotationStep;
                 GlobalRotation %= MathF.Tau;
             }
             base.Process(enemy);
+            FrameCount = FrameCount % secondaryCycleTime;
         }
     }
 }
