@@ -11,7 +11,7 @@ namespace NeuroTouhouLike
     {
         public int HP { get; private set; } = 200;
         public readonly int HitboxSize = 50;
-        public readonly Pattern pattern = new SimpleCircularPattern(16);
+        public readonly Pattern pattern = new SimpleCircularPattern(32);
         public Vector2 Position { get; private set; }
         
         public void PatternTick()

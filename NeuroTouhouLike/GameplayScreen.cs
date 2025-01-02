@@ -235,6 +235,7 @@ namespace NeuroTouhouLike
 
         void DrawUI()
         {
+            //This shit is legendary shit
             Raylib.DrawRectangle(250, 0, 100, GlobalVariables.WINDOW_HEIGTH, BGColor);
             Raylib.DrawRectangle(250 + 100, 0, (int)SCREEN_WIDTH, 50, BGColor);
             Raylib.DrawRectangle(250 + 100, GlobalVariables.WINDOW_HEIGTH - 50, (int)SCREEN_WIDTH, 50, BGColor);

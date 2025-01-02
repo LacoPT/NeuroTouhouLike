@@ -11,7 +11,7 @@ namespace NeuroTouhouLike
     public class SimpleCircularPattern : Pattern
     {
         public const int BULLET_RADIUS = 10;
-        public const int BULLET_SPEED = 300;
+        public const int BULLET_SPEED = 350;
         public readonly int count = 5;
         readonly int cycleTime = 5;
         readonly int secondaryCycleTime = 1500; 
