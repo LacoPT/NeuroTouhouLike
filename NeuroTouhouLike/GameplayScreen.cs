@@ -15,7 +15,6 @@ namespace NeuroTouhouLike
         public Vector2 pos;
         public Vector2 velocity;
     }
-
     public class GameplayScreen : IGameScreen
     {
         //Constants
@@ -53,10 +52,13 @@ namespace NeuroTouhouLike
         readonly static Vector2 StartPos = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
 
         Vector2 PlayerPos = StartPos;
+        List<PowerUp> powerUps = [];
         List<PlayerBullet> playerBullets = [];
         List<EnemyBullet> enemyBullets = [];
         List<Enemy> enemies = [];
         int fireFrames = 0;
+        bool collision = false;
+        int level = 0;
 
         
         
@@ -67,6 +69,8 @@ namespace NeuroTouhouLike
             DrawEnemies();
             DrawPlayerBullets();
             DrawPlayer();
+            DrawLevel();
+            DrawPower();
             DrawUI();
         }
 
@@ -75,8 +79,11 @@ namespace NeuroTouhouLike
             PlayerControl(delta);
             PlayerShoot();
             UpdatePlayerBullets(delta);
+            PowerUpTest();
+            PowerCollisionCheck();
             UpdateEnemies();
             UpdateEnemyBullets(delta);
+            DebugButton();
         }
 
         public void SpawnEnemyBullet(EnemyBullet bullet)
@@ -164,6 +171,37 @@ namespace NeuroTouhouLike
             PlayerPos.X = Math.Clamp(PlayerPos.X, MOSTLEFT, MOSTRIGHT);
             PlayerPos.Y = Math.Clamp(PlayerPos.Y, MOSTTOP, MOSTBOTTOM);
         }
+        public void PowerUpTest()
+        {
+            if (Raylib.IsKeyPressed(KeyboardKey.N))
+            {
+                powerUps.Add(new PowerUp
+                {
+                    Position = new Vector2 ( MOSTLEFT + SCREEN_WIDTH / 2, MOSTTOP + SCREEN_HEIGHT / 2 ),
+                    Active = true
+                });
+            }
+        }
+
+        public void DebugButton()
+        {
+            if(Raylib.IsKeyPressed(KeyboardKey.D))
+            {
+                //Place breakpoint here
+                var a = 0;
+            }
+        }
+        private void PowerCollisionCheck(){
+            foreach (var power in powerUps)
+            {
+                collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
+                if (collision == true){
+                    power.Active = false;
+                    level++;
+                }
+            }
+            powerUps = powerUps.Where(p => p.Active).ToList();
+        }
 
         void DrawUI()
         {
@@ -171,6 +209,15 @@ namespace NeuroTouhouLike
             Raylib.DrawRectangle(250 + 100, 0, (int)SCREEN_WIDTH, 50, BGColor);
             Raylib.DrawRectangle(250 + 100, GlobalVariables.WINDOW_HEIGTH - 50, (int)SCREEN_WIDTH, 50, BGColor);
             Raylib.DrawRectangle(250 + 100 + (int)SCREEN_WIDTH, 0, GlobalVariables.WINDOW_WIDTH - 100 - (int)SCREEN_WIDTH - 500, GlobalVariables.WINDOW_HEIGTH, BGColor);
+        }
+
+        void DrawPower()
+        {
+            foreach (var power in powerUps)
+            {
+                level = (int)power.Position.X;
+                Raylib.DrawCircleV(power.Position, PLAYER_HITBOX_SIZE, Color.Gold);
+            }
         }
 
         void DrawPlayer()
@@ -185,6 +232,11 @@ namespace NeuroTouhouLike
                 Raylib.DrawCircleV(bullet.pos, PLAYER_BULLET_HITBOX_SIZE, Color.White);
             }
         }
+
+        void DrawLevel()
+        {
+            string levelText = string.Format("Level: {0}", level);
+            Raylib.DrawText(levelText, 675, 80, 20, Color.Green);
 
         void DrawEnemies()
         {
