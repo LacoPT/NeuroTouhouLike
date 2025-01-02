@@ -15,11 +15,6 @@ namespace NeuroTouhouLike
         public Vector2 pos;
         public Vector2 velocity;
     }
-    class PowerUp
-    {
-        public Vector2 posit;
-        public bool active;
-    }
     internal class GameplayScreen : IGameScreen
     {
         //Constants
@@ -73,8 +68,8 @@ namespace NeuroTouhouLike
             DrawUI();
             DrawPlayerBullets();
             DrawPlayer();
-            DrawPower();
             DrawLevel();
+            DrawPower();
         }
 
         public void Proccess(float delta)
@@ -84,6 +79,7 @@ namespace NeuroTouhouLike
             UpdatePlayerBullets(delta);
             PowerUpTest();
             PowerCollisionCheck();
+            DebugButton();
         }
 
         private void UpdatePlayerBullets(float delta)
@@ -144,21 +140,30 @@ namespace NeuroTouhouLike
             {
                 powerUps.Add(new PowerUp
                 {
-                    posit = new Vector2 ( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM + SCREEN_HEIGHT / 2 ),
-                    active = true
+                    Position = new Vector2 ( MOSTLEFT + SCREEN_WIDTH / 2, MOSTTOP + SCREEN_HEIGHT / 2 ),
+                    Active = true
                 });
+            }
+        }
+
+        public void DebugButton()
+        {
+            if(Raylib.IsKeyPressed(KeyboardKey.D))
+            {
+                //Place breakpoint here
+                var a = 0;
             }
         }
         private void PowerCollisionCheck(){
             foreach (var power in powerUps)
             {
-                collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.posit, PLAYER_HITBOX_SIZE);
+                collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
                 if (collision == true){
-                    power.active = false;
+                    power.Active = false;
                     level++;
                 }
             }
-            powerUps = powerUps.Where(p => p.active).ToList();
+            powerUps = powerUps.Where(p => p.Active).ToList();
         }
 
         void DrawUI()
@@ -173,10 +178,8 @@ namespace NeuroTouhouLike
         {
             foreach (var power in powerUps)
             {
-                if (power.active == true)
-                {
-                    Raylib.DrawCircleV(power.posit, PLAYER_HITBOX_SIZE, Color.Gold);
-                }
+                level = (int)power.Position.X;
+                Raylib.DrawCircleV(power.Position, PLAYER_HITBOX_SIZE, Color.Gold);
             }
         }
 
