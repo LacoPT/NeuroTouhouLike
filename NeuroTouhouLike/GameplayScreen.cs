@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Numerics;
 using System.Text;
@@ -8,13 +9,21 @@ using Raylib_cs;
 
 namespace NeuroTouhouLike
 {
+    class PlayerBullet
+    {
+        public Vector2 pos;
+        public Vector2 velocity;
+    }
+
     internal class GameplayScreen : IGameScreen
     {
-        //comment
+        //Constants
         const int PLAYER_HITBOX_SIZE = 10;
+        const int PLAYER_BULLET_HITBOX_SIZE = 5;
         const int PLAYER_SPEED = 350;
+        const int PLAYER_FIRERATE = 4;
+        const int PLAYER_BULLET_VELOCITY = 1200;
         const float FOCUSED_SPEED_COEFF = 0.4f;
-        readonly static Vector2 StartPos = new(675, 900);
         readonly static Color BGColor = new(227, 122, 147, 255);
         readonly static Vector2[] Directions =
         [
@@ -38,19 +47,53 @@ namespace NeuroTouhouLike
 
         readonly static float SCREEN_WIDTH = ScreenBorders[1] - ScreenBorders[0];
         readonly static float SCREEN_HEIGHT = ScreenBorders[3] - ScreenBorders[2];
+        readonly static Vector2 StartPos = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
 
         Vector2 PlayerPos = StartPos;
+        List<PlayerBullet> playerBullets = [];
+        int fireFrames = 0;
         
         public void Draw()
         {
             Raylib.ClearBackground(Color.Black);
             DrawUI();
+            DrawPlayerBullets();
             DrawPlayer();
         }
 
         public void Proccess(float delta)
         {
             PlayerControl(delta);
+            PlayerShoot();
+            UpdatePlayerBullets(delta);
+        }
+
+        private void UpdatePlayerBullets(float delta)
+        {
+            foreach(PlayerBullet bullet in playerBullets)
+            {
+                bullet.pos += bullet.velocity * delta;
+                playerBullets = playerBullets.Where(bullet => bullet.pos.Y >= MOSTTOP).ToList();
+            }
+        }
+        private void PlayerShoot()
+        {
+            if(Raylib.IsKeyDown(KeyboardKey.Z))
+            {
+                if(fireFrames % PLAYER_FIRERATE == 0)
+                {
+                    playerBullets.Add(new PlayerBullet
+                    {
+                        pos = PlayerPos,
+                        velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
+                    }); 
+                }
+                fireFrames++;
+            }
+            else
+            {
+                fireFrames = 0;
+            }
         }
 
         private void PlayerControl(float delta)
@@ -90,6 +133,14 @@ namespace NeuroTouhouLike
         void DrawPlayer()
         {
             Raylib.DrawCircleV(PlayerPos, PLAYER_HITBOX_SIZE, Color.Red);
+        }
+
+        void DrawPlayerBullets()
+        {
+            foreach(var bullet in playerBullets)
+            {
+                Raylib.DrawCircleV(bullet.pos, PLAYER_BULLET_HITBOX_SIZE, Color.White);
+            }
         }
     }
 }
