@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using Raylib_cs;
@@ -54,6 +55,10 @@ namespace NeuroTouhouLike
         Vector2 PlayerPos = StartPos;
         List<PlayerBullet> playerBullets = [];
         int fireFrames = 0;
+
+        public void SpawnEnemyBullet()
+        {
+        }
         
         public void Draw()
         {
@@ -97,7 +102,6 @@ namespace NeuroTouhouLike
                 fireFrames = 0;
             }
         }
-
         private void PlayerControl(float delta)
         {
             Vector2 Direction = Vector2.Zero;
