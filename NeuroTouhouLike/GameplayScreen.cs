@@ -49,6 +49,8 @@ namespace NeuroTouhouLike
 
         readonly static float SCREEN_WIDTH = ScreenBorders[1] - ScreenBorders[0];
         readonly static float SCREEN_HEIGHT = ScreenBorders[3] - ScreenBorders[2];
+        readonly static Vector2 SCREEN_BORDER_MIN = new Vector2(MOSTLEFT, MOSTTOP);
+        readonly static Vector2 SCREEN_BORDER_MAX = new Vector2(MOSTRIGHT, MOSTBOTTOM);
         readonly static Vector2 StartPos = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
 
         Vector2 PlayerPos = StartPos;
@@ -171,8 +173,7 @@ namespace NeuroTouhouLike
                 Direction = Vector2.Normalize(Direction);
             PlayerPos += delta * Direction * PLAYER_SPEED * (1 - focused * FOCUSED_SPEED_COEFF);
 
-            PlayerPos.X = Math.Clamp(PlayerPos.X, MOSTLEFT, MOSTRIGHT);
-            PlayerPos.Y = Math.Clamp(PlayerPos.Y, MOSTTOP, MOSTBOTTOM);
+            PlayerPos = Vector2.Clamp(PlayerPos, SCREEN_BORDER_MIN, SCREEN_BORDER_MAX);
         }
         public void PowerUpTest()
         {
@@ -218,7 +219,6 @@ namespace NeuroTouhouLike
         {
             foreach (var power in powerUps)
             {
-                level = (int)power.Position.X;
                 Raylib.DrawCircleV(power.Position, PLAYER_HITBOX_SIZE, Color.Gold);
             }
         }
