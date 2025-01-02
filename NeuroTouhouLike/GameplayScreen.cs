@@ -23,6 +23,21 @@ namespace NeuroTouhouLike
             new Vector2(-1, 0),
             new Vector2(0, -1),
         ];
+        //x left, x right, y top, y bottom
+        readonly static float[] ScreenBorders =
+        [
+            350,
+            1000,
+            50,
+            1030
+        ];
+        readonly static float MOSTLEFT = ScreenBorders[0] + PLAYER_HITBOX_SIZE;
+        readonly static float MOSTRIGHT = ScreenBorders[1] - PLAYER_HITBOX_SIZE;
+        readonly static float MOSTTOP = ScreenBorders[2] + PLAYER_HITBOX_SIZE;
+        readonly static float MOSTBOTTOM = ScreenBorders[3] - PLAYER_HITBOX_SIZE;
+
+        readonly static float SCREEN_WIDTH = ScreenBorders[1] - ScreenBorders[0];
+        readonly static float SCREEN_HEIGHT = ScreenBorders[3] - ScreenBorders[2];
 
         Vector2 PlayerPos = StartPos;
         
@@ -35,31 +50,41 @@ namespace NeuroTouhouLike
 
         public void Proccess(float delta)
         {
+            PlayerControl(delta);
+        }
+
+        private void PlayerControl(float delta)
+        {
             Vector2 Direction = Vector2.Zero;
-            if(Raylib.IsKeyDown(KeyboardKey.Right))
+            if (Raylib.IsKeyDown(KeyboardKey.Right))
             {
                 Direction += Directions[0];
             }
-            if(Raylib.IsKeyDown(KeyboardKey.Down))
+            if (Raylib.IsKeyDown(KeyboardKey.Down))
             {
                 Direction += Directions[1];
             }
-            if(Raylib.IsKeyDown(KeyboardKey.Left))
+            if (Raylib.IsKeyDown(KeyboardKey.Left))
             {
                 Direction += Directions[2];
             }
-            if(Raylib.IsKeyDown(KeyboardKey.Up))
+            if (Raylib.IsKeyDown(KeyboardKey.Up))
             {
                 Direction += Directions[3];
             }
             int focused = Raylib.IsKeyDown(KeyboardKey.LeftShift) ? 1 : 0;
             PlayerPos += delta * Direction * PLAYER_SPEED * (1 - focused * FOCUSED_SPEED_COEFF);
-       }
+
+            PlayerPos.X = Math.Clamp(PlayerPos.X, MOSTLEFT, MOSTRIGHT);
+            PlayerPos.Y = Math.Clamp(PlayerPos.Y, MOSTTOP, MOSTBOTTOM);
+        }
 
         void DrawUI()
         {
+            //TODO: Change the order of drawing: UI should be drawn later
             Raylib.DrawRectangle(250, 0, GlobalVariables.WINDOW_WIDTH-500, GlobalVariables.WINDOW_HEIGTH, BGColor);
-            Raylib.DrawRectangle(350, 50, 650, 980, Color.Black);
+            Raylib.DrawRectangle((int)ScreenBorders[0], (int)ScreenBorders[2], (int)SCREEN_WIDTH, (int)SCREEN_HEIGHT, Color.Black);
+            //There will be a place to draw a background
         }
 
         void DrawPlayer()
