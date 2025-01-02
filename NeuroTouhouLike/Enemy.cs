@@ -9,6 +9,6 @@ namespace NeuroTouhouLike
     public class Enemy
     {
         public readonly int HitboxSize;
-        public readonly IPattern pattern;
+
     }
 }
