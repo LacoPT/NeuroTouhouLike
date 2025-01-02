@@ -69,9 +69,9 @@ namespace NeuroTouhouLike
             DrawEnemies();
             DrawPlayerBullets();
             DrawPlayer();
-            DrawLevel();
             DrawPower();
             DrawUI();
+            DrawLevel();
         }
 
         public void Proccess(float delta)
