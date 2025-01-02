@@ -10,6 +10,7 @@ namespace NeuroTouhouLike
 {
     internal class GameplayScreen : IGameScreen
     {
+        //comment
         const int PLAYER_HITBOX_SIZE = 10;
         const int PLAYER_SPEED = 350;
         const float FOCUSED_SPEED_COEFF = 0.4f;
