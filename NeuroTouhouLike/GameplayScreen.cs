@@ -12,20 +12,22 @@ namespace NeuroTouhouLike
 {
     class PlayerBullet
     {
-        public Vector2 pos;
-        public Vector2 velocity;
+        public Vector2 Position;
+        public Vector2 Velocity;
     }
     public class GameplayScreen : IGameScreen
     {
         //Constants
-        const int PLAYER_HITBOX_SIZE = 10;
-        const int PLAYER_BULLET_HITBOX_SIZE = 5;
+        //Player oaremeters
+
+        const int PLAYER_HITBOX_SIZE = 7;
         const int PLAYER_SPEED = 350;
         const int PLAYER_FIRERATE = 4;
         const int PLAYER_BULLET_VELOCITY = 1200;
-        const int INITIAL_POWER_VELOCITY = -250;
+        const int PLAYER_BULLET_HITBOX_SIZE = 5;
         const float FOCUSED_SPEED_COEFF = 0.4f;
-        readonly static Color BGColor = new(227, 122, 147, 255);
+
+        const int PICKUP_JUMP_STRENGTH = 250;
         readonly static Vector2[] Directions =
         [
             new Vector2(1, 0),
@@ -33,6 +35,7 @@ namespace NeuroTouhouLike
             new Vector2(-1, 0),
             new Vector2(0, -1),
         ];
+        readonly static Color BGColor = new(227, 122, 147, 255);
         //x left, x right, y top, y bottom
         readonly static float[] ScreenBorders =
         [
@@ -48,16 +51,19 @@ namespace NeuroTouhouLike
         readonly static float MOSTTOP = ScreenBorders[2] + PLAYER_HITBOX_SIZE;
         readonly static float MOSTBOTTOM = ScreenBorders[3] - PLAYER_HITBOX_SIZE;
 
+        //The playfield parameters
         readonly static float SCREEN_WIDTH = ScreenBorders[1] - ScreenBorders[0];
         readonly static float SCREEN_HEIGHT = ScreenBorders[3] - ScreenBorders[2];
         readonly static Vector2 SCREEN_BORDER_MIN = new Vector2(MOSTLEFT, MOSTTOP);
         readonly static Vector2 SCREEN_BORDER_MAX = new Vector2(MOSTRIGHT, MOSTBOTTOM);
-        readonly static Vector2 StartPos = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
-        readonly static Vector2 Gravity = new Vector2(0, 500);
-        readonly static Vector2 MinPowerVelocity = new Vector2(0, float.NegativeInfinity);
-        readonly static Vector2 MaxPowerVelocity = new Vector2(float.PositiveInfinity, 400);
 
-        Vector2 PlayerPos = StartPos;
+
+        readonly static Vector2 START_POS = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
+        readonly static Vector2 GRAVITY = new Vector2(0, 500);
+        readonly static Vector2 MIN_PICKUP_VELOCITY = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+        readonly static Vector2 MAX_PICKUP_VELOCITY = new Vector2(float.PositiveInfinity, 400);
+
+        Vector2 PlayerPos = START_POS;
         List<PowerUp> powerUps = [];
         List<PlayerBullet> playerBullets = [];
         List<EnemyBullet> enemyBullets = [];
@@ -66,6 +72,7 @@ namespace NeuroTouhouLike
         bool collision = false;
         float percentPoint = 0.0f;
         float point = 0;
+        bool focused = false;
 
         public void Draw()
         {
@@ -76,7 +83,7 @@ namespace NeuroTouhouLike
             DrawPlayer();
             DrawPower();
             DrawUI();
-            DrawLevel();
+            DrawScore();
         }
 
         public void Proccess(float delta)
@@ -100,7 +107,13 @@ namespace NeuroTouhouLike
         public void SpawnEnemy(Enemy enemy)
         {
             enemies.Add(enemy);
-            enemy.UpdatePosition(new Vector2(StartPos.X, StartPos.Y / 6 * 2));
+            enemy.UpdatePosition(new Vector2(START_POS.X, START_POS.Y / 6 * 2));
+        }
+
+        public void SpawnPickup(PowerUp power)
+        {
+            powerUps.Add(power);
+            power.Velocity = new Vector2(0, -PICKUP_JUMP_STRENGTH);
         }
 
         private void UpdateEnemyBullets(float delta)
@@ -130,13 +143,13 @@ namespace NeuroTouhouLike
         {
             foreach(PlayerBullet bullet in playerBullets)
             {
-                bullet.pos += bullet.velocity * delta;
-                playerBullets = playerBullets.Where(bullet => bullet.pos.Y >= MOSTTOP).ToList();
+                bullet.Position += bullet.Velocity * delta;
+                playerBullets = playerBullets.Where(bullet => bullet.Position.Y >= MOSTTOP).ToList();
                 foreach(var enemy in enemies)
                 {
-                    if (Raylib.CheckCollisionCircles(bullet.pos, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
+                    if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
                     {
-                        bullet.pos = new Vector2(0, 0);
+                        bullet.Position = new Vector2(0, 0);
                         enemy.Hurt(1);
                     }
                 }
@@ -150,8 +163,8 @@ namespace NeuroTouhouLike
                 {
                     playerBullets.Add(new PlayerBullet
                     {
-                        pos = PlayerPos,
-                        velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
+                        Position = PlayerPos,
+                        Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
                     }); 
                 }
                 fireFrames++;
@@ -180,11 +193,11 @@ namespace NeuroTouhouLike
             {
                 Direction += Directions[3];
             }
-            int focused = Raylib.IsKeyDown(KeyboardKey.LeftShift) ? 1 : 0;
+            focused = Raylib.IsKeyDown(KeyboardKey.LeftShift);
 
             if(Direction != Vector2.Zero)
                 Direction = Vector2.Normalize(Direction);
-            PlayerPos += delta * Direction * PLAYER_SPEED * (1 - focused * FOCUSED_SPEED_COEFF);
+            PlayerPos += delta * Direction * PLAYER_SPEED * (1 - Convert.ToInt32(focused) * FOCUSED_SPEED_COEFF);
 
             PlayerPos = Vector2.Clamp(PlayerPos, SCREEN_BORDER_MIN, SCREEN_BORDER_MAX);
         }
@@ -192,21 +205,22 @@ namespace NeuroTouhouLike
         {
             if (Raylib.IsKeyPressed(KeyboardKey.N))
             {
-                powerUps.Add(new PowerUp
+                var power = new PowerUp
                 {
                     Position = new Vector2 ( MOSTLEFT + SCREEN_WIDTH / 2, MOSTTOP + SCREEN_HEIGHT / 2 ),
                     Active = true,
-                    VelocityPower = new Vector2(0, INITIAL_POWER_VELOCITY)
-                });
+                };
+
+                SpawnPickup(power);
             }
         }
         private void UpdatePowerUp(float delta)
         {
             foreach (var power in powerUps)
             {
-                power.Position += power.VelocityPower * delta;
-                power.VelocityPower += Gravity * delta;
-                power.VelocityPower = Vector2.Clamp(power.VelocityPower, MinPowerVelocity, MaxPowerVelocity);
+                power.Position += power.Velocity * delta;
+                power.Velocity += GRAVITY * delta;
+                power.Velocity = Vector2.Clamp(power.Velocity, MIN_PICKUP_VELOCITY, MAX_PICKUP_VELOCITY);
                 powerUps = powerUps.Where(power => power.Position.Y <= MOSTBOTTOM).ToList();
             }
         }
@@ -223,7 +237,8 @@ namespace NeuroTouhouLike
             foreach (var power in powerUps)
             {
                 collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
-                if (collision == true){
+                if (collision) 
+                {
                     power.Active = false;
                     percentPoint = (SCREEN_HEIGHT - power.Position.Y) / SCREEN_HEIGHT + 0.25f;
                     point = 1000 * percentPoint;
@@ -259,11 +274,11 @@ namespace NeuroTouhouLike
         {
             foreach(var bullet in playerBullets)
             {
-                Raylib.DrawCircleV(bullet.pos, PLAYER_BULLET_HITBOX_SIZE, Color.White);
+                Raylib.DrawCircleV(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, Color.White);
             }
         }
 
-        void DrawLevel()
+        void DrawScore()
         {
             string pointText = string.Format("Score: {0}", point);
             Raylib.DrawText(pointText, 675, 80, 20, Color.Green);

@@ -6,6 +6,6 @@ namespace NeuroTouhouLike
     {
         public Vector2 Position;
         public bool Active;
-        public Vector2 VelocityPower;
+        public Vector2 Velocity;
     }
 }

@@ -23,7 +23,7 @@ namespace NeuroTouhouLike
 
         public static void SpawnEnemy(Enemy enemy)
         {
-            gs.SpawnEnemy(enemy);
+            gs?.SpawnEnemy(enemy);
         }
     }
 }
