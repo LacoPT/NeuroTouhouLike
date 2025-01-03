@@ -113,11 +113,11 @@ namespace NeuroTouhouLike
             foreach(EnemyBullet bullet in enemyBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
-                enemyBullets = enemyBullets.Where(IsBulleWithinScreen).ToList();
             }
+            enemyBullets = enemyBullets.Where(IsBulletWithinScreen).ToList();
         }
         
-        bool IsBulleWithinScreen(EnemyBullet bullet) =>
+        bool IsBulletWithinScreen(EnemyBullet bullet) =>
            bullet.Position.X >= MOSTLEFT - bullet.Raidus * 2
         && bullet.Position.X <= MOSTRIGHT + bullet.Raidus * 2
         && bullet.Position.Y >= MOSTTOP - bullet.Raidus * 2
@@ -128,8 +128,8 @@ namespace NeuroTouhouLike
             foreach(Enemy enemy in enemies)
             {
                 enemy.PatternTick();
-                enemies = enemies.Where(enemy => enemy.HP > 0).ToList();
             }
+            enemies = enemies.Where(enemy => enemy.HP > 0).ToList();
         }
 
         private void UpdatePlayerBullets(float delta)
