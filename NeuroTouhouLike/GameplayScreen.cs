@@ -218,7 +218,7 @@ namespace NeuroTouhouLike
                     power.Active = false;
             }
             PowerCollisionCheck();
-            powerUps = powerUps.Where(power => power.Position.Y <= MOSTBOTTOM).ToList();
+            powerUps = powerUps.Where(power => power.Active).ToList();
         }
 
         public void DebugButton()
@@ -236,7 +236,7 @@ namespace NeuroTouhouLike
                 if (collision) 
                 {
                     power.Active = false;
-                    int gains = (int)(1000 * (SCREEN_HEIGHT - power.Position.Y) / power.Position.Y);
+                    int gains = 100 * (int)(25 + 50 * (SCREEN_HEIGHT - power.Position.Y) / power.Position.Y);
                     points += gains;
                 }
             }
