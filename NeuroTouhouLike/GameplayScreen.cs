@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Numerics;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,6 +22,11 @@ namespace NeuroTouhouLike
         const int PLAYER_BULLET_VELOCITY = 1200;
         const int PLAYER_BULLET_HITBOX_SIZE = 5;
         const float FOCUSED_SPEED_COEFF = 0.4f;
+
+        readonly static Vector2 SourceSize = new Vector2(200, 300);
+        readonly static Vector2 TextureSize = new Vector2(75, 112.5f);
+        readonly static Rectangle PLAYER_TEXTURE_SOURCE_RECT = new(Vector2.Zero, SourceSize);
+        static Rectangle PLAYER_TEXTURE_RECT = new(Vector2.Zero, TextureSize);
 
         const int PICKUP_JUMP_STRENGTH = 250;
         readonly static Vector2[] Directions =
@@ -58,6 +64,9 @@ namespace NeuroTouhouLike
         readonly static Vector2 MIN_PICKUP_VELOCITY = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
         readonly static Vector2 MAX_PICKUP_VELOCITY = new Vector2(float.PositiveInfinity, 400);
 
+
+        public static Texture2D PLAYER_TEXTURE;
+
         Vector2 PlayerPos = START_POS;
         List<PowerUp> powerUps = [];
         List<PlayerBullet> playerBullets = [];
@@ -89,6 +98,11 @@ namespace NeuroTouhouLike
             UpdateEnemyBullets(delta);
             DebugButton();
             UpdatePowerUp(delta);
+        }
+            
+        public void Initiate()
+        {
+
         }
 
         public void SpawnEnemyBullet(EnemyBullet bullet)
@@ -261,6 +275,9 @@ namespace NeuroTouhouLike
 
         void DrawPlayer()
         {
+            PLAYER_TEXTURE_RECT.Position = PlayerPos;
+            Raylib.DrawTexturePro(PLAYER_TEXTURE, PLAYER_TEXTURE_SOURCE_RECT, PLAYER_TEXTURE_RECT, TextureSize/2, 0, Color.White);
+            //Raylib.DrawTextureRec(PLAYER_TEXTURE, PLAYER_TEXTURE_RECT, PlayerPos, Color.White);
             Raylib.DrawCircleV(PlayerPos, PLAYER_HITBOX_SIZE, Color.Red);
         }
 

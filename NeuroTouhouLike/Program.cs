@@ -16,12 +16,12 @@ namespace NeuroTouhouLike
             //TODO:Сделать это нормально, без лишних кастов
             BulletHell.SetGameplayScreen((GameplayScreen)currentScreen);
             BulletHell.SpawnEnemy(new Enemy());
+            GameplayScreen.PLAYER_TEXTURE = Raylib.LoadTexture("Sprites/Neuro.png");
 
             while (!Raylib.WindowShouldClose())
             {
                 float delta = Raylib.GetFrameTime();
                 currentScreen.Proccess(delta);
-
                 Raylib.BeginDrawing();
 
                 currentScreen.Draw();
