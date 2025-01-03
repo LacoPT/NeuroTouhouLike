@@ -69,9 +69,7 @@ namespace NeuroTouhouLike
         List<EnemyBullet> enemyBullets = [];
         List<Enemy> enemies = [];
         int fireFrames = 0;
-        bool collision = false;
-        float percentPoint = 0.0f;
-        float point = 0;
+        float points = 0;
         bool focused = false;
 
         public void Draw()
@@ -92,7 +90,6 @@ namespace NeuroTouhouLike
             PlayerShoot();
             UpdatePlayerBullets(delta);
             PowerUpTest(delta);
-            PowerCollisionCheck();
             UpdateEnemies();
             UpdateEnemyBullets(delta);
             DebugButton();
@@ -121,14 +118,15 @@ namespace NeuroTouhouLike
             foreach(EnemyBullet bullet in enemyBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
-                enemyBullets = enemyBullets.Where(bullet =>
-                                                    bullet.Position.X >= MOSTLEFT - bullet.Raidus * 2
-                                                 && bullet.Position.X <= MOSTRIGHT + bullet.Raidus * 2
-                                                 && bullet.Position.Y >= MOSTTOP - bullet.Raidus * 2
-                                                 && bullet.Position.Y <= MOSTBOTTOM + bullet.Raidus * 2)
-                                                 .ToList();
+                enemyBullets = enemyBullets.Where(IsBulleWithinScreen).ToList();
             }
         }
+        
+        bool IsBulleWithinScreen(EnemyBullet bullet) =>
+           bullet.Position.X >= MOSTLEFT - bullet.Raidus * 2
+        && bullet.Position.X <= MOSTRIGHT + bullet.Raidus * 2
+        && bullet.Position.Y >= MOSTTOP - bullet.Raidus * 2
+        && bullet.Position.Y <= MOSTBOTTOM + bullet.Raidus * 2;
 
         private void UpdateEnemies()
         {
@@ -144,7 +142,7 @@ namespace NeuroTouhouLike
             foreach(PlayerBullet bullet in playerBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
-                playerBullets = playerBullets.Where(bullet => bullet.Position.Y >= MOSTTOP).ToList();
+                playerBullets = playerBullets.Where(bullet => bullet.Position.Y + PLAYER_BULLET_HITBOX_SIZE * 2 >= MOSTTOP).ToList();
                 foreach(var enemy in enemies)
                 {
                     if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
@@ -221,8 +219,11 @@ namespace NeuroTouhouLike
                 power.Position += power.Velocity * delta;
                 power.Velocity += GRAVITY * delta;
                 power.Velocity = Vector2.Clamp(power.Velocity, MIN_PICKUP_VELOCITY, MAX_PICKUP_VELOCITY);
-                powerUps = powerUps.Where(power => power.Position.Y <= MOSTBOTTOM).ToList();
+                if (power.Position.Y >= MOSTBOTTOM)
+                    power.Active = false;
             }
+            PowerCollisionCheck();
+            powerUps = powerUps.Where(power => power.Position.Y <= MOSTBOTTOM).ToList();
         }
 
         public void DebugButton()
@@ -236,16 +237,14 @@ namespace NeuroTouhouLike
         private void PowerCollisionCheck(){
             foreach (var power in powerUps)
             {
-                collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
+                bool collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
                 if (collision) 
                 {
                     power.Active = false;
-                    percentPoint = (SCREEN_HEIGHT - power.Position.Y) / SCREEN_HEIGHT + 0.25f;
-                    point = 1000 * percentPoint;
-                    point = (float)Math.Round(point / 10) * 10;
+                    int gains = (int)(1000 * (SCREEN_HEIGHT - power.Position.Y) / power.Position.Y);
+                    points += gains;
                 }
             }
-            powerUps = powerUps.Where(p => p.Active).ToList();
         }
 
         void DrawUI()
@@ -280,7 +279,7 @@ namespace NeuroTouhouLike
 
         void DrawScore()
         {
-            string pointText = string.Format("Score: {0}", point);
+            string pointText = string.Format("Score: {0}", points);
             Raylib.DrawText(pointText, 675, 80, 20, Color.Green);
         }
 
