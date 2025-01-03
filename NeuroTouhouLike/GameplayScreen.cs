@@ -63,9 +63,12 @@ namespace NeuroTouhouLike
         List<PlayerBullet> playerBullets = [];
         List<EnemyBullet> enemyBullets = [];
         List<Enemy> enemies = [];
+        List<Helper> helpers = [];
         int fireFrames = 0;
         float points = 0;
         bool focused = false;
+        int damage = 1;
+        int level = 1;
 
         public void Draw()
         {
@@ -77,6 +80,7 @@ namespace NeuroTouhouLike
             DrawPower();
             DrawUI();
             DrawScore();
+            DrawHelper();
         }
 
         public void Proccess(float delta)
@@ -89,6 +93,7 @@ namespace NeuroTouhouLike
             UpdateEnemyBullets(delta);
             DebugButton();
             UpdatePowerUp(delta);
+            PlayerLeveling(level, PlayerPos);
         }
 
         public void SpawnEnemyBullet(EnemyBullet bullet)
@@ -106,6 +111,11 @@ namespace NeuroTouhouLike
         {
             powerUps.Add(power);
             power.Velocity = new Vector2(0, -PICKUP_JUMP_STRENGTH);
+        }
+        
+        public void SpawnHelper(Helper helper)
+        {
+            helpers.Add(helper);
         }
 
         private void UpdateEnemyBullets(float delta)
@@ -143,7 +153,7 @@ namespace NeuroTouhouLike
                     if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
                     {
                         bullet.Position = new Vector2(0, 0);
-                        enemy.Hurt(1);
+                        enemy.Hurt(damage);
                     }
                 }
             }
@@ -238,8 +248,24 @@ namespace NeuroTouhouLike
                     power.Active = false;
                     int gains = 100 * (int)(25 + 50 * (SCREEN_HEIGHT - power.Position.Y) / power.Position.Y);
                     points += gains;
+                    damage += 1;
+                    level++;
                 }
             }
+        }
+        private void PlayerLeveling(int level, Vector2 playerPos)
+        {
+            var helper = new Helper
+                {
+                    Position = new Vector2 (playerPos.X + 50, playerPos.Y),
+                    Active = false
+                };
+            SpawnHelper(helper);
+            if (level == 2)
+            {
+                helper.Active = true;
+            }
+            helpers = helpers.Where(helper => helper.Active).ToList();
         }
 
         void DrawUI()
@@ -292,6 +318,13 @@ namespace NeuroTouhouLike
             {
                 Raylib.DrawCircleV(bullet.Position, bullet.Raidus, Color.SkyBlue);
             }    
+        }
+        void DrawHelper()
+        {
+            foreach(Helper helper in helpers)
+            {
+                Raylib.DrawCircleV(helper.Position, helper.HitboxSize, Color.Violet);
+            }
         }
     }
 }
