@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace NeuroTouhouLike
 {
-    public class SimpleCircularPattern : Pattern
+    public class TetsPattern : Pattern
     {
         public const int BULLET_RADIUS = 10;
         public const int BULLET_SPEED = 350;
@@ -18,7 +18,7 @@ namespace NeuroTouhouLike
         float RotationStep = MathF.PI / 12;
         float GlobalRotation = 0;
 
-        public SimpleCircularPattern(int count)
+        public TetsPattern(int count)
         {
             this.count = count;
         }
@@ -43,7 +43,7 @@ namespace NeuroTouhouLike
                 GlobalRotation %= MathF.Tau;
             }
             base.Process(enemy);
-            FrameCount = FrameCount % secondaryCycleTime;
+            FrameCount %= secondaryCycleTime;
         }
     }
 }
