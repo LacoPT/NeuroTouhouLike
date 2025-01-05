@@ -14,7 +14,7 @@ namespace NeuroTouhouLike
         public const int BULLET_SPEED = 300;
         public readonly int count = 5;
         readonly int cycleTime = 5;
-        readonly int secondaryCycleTime = 1500; 
+        readonly int secondaryCycleTime = 1500;
         float RotationStep = MathF.PI / 12;
         float GlobalRotation = 0;
 
@@ -25,17 +25,17 @@ namespace NeuroTouhouLike
 
         public override void Process(Enemy enemy)
         {
-            if(FrameCount % cycleTime == 0)
+            if (FrameCount % cycleTime == 0)
             {
                 float rotationStep = MathF.PI * 2 / count;
-                for(int i = 0; i < count; i++)
+                for (int i = 0; i < count; i++)
                 {
                     var bullet = new EnemyBullet
                         (
                             position: enemy.Position,
                             velocity: new Vector2(0, BULLET_SPEED).Rotated(i * rotationStep + GlobalRotation),
                             raidus: BULLET_RADIUS
-                        ); 
+                        );
                     BulletHell.SpawnBullet(bullet);
                 }
                 RotationStep = MathF.Sin(MathF.PI * 2 * FrameCount / secondaryCycleTime);

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace NeuroTouhouLike
 {
     internal interface IGameScreen
-    {   
+    {
         /// <summary>
         /// Main game loop method used for graphic updates
         /// </summary>

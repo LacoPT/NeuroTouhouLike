@@ -119,19 +119,19 @@ namespace NeuroTouhouLike
 
         private void UpdateEnemyBullets(float delta)
         {
-            foreach(EnemyBullet bullet in EnemyBullets)
+            foreach (EnemyBullet bullet in EnemyBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
             }
             EnemyBullets = EnemyBullets.Where(IsBulletWithinScreen).ToList();
         }
-        
+
         bool IsBulletWithinScreen(EnemyBullet bullet) =>
           PlayAreaRect.Grow(bullet.Raidus).HasPoint(bullet.Position);
 
         private void UpdateEnemies()
         {
-            foreach(Enemy enemy in Enemies)
+            foreach (Enemy enemy in Enemies)
             {
                 enemy.PatternTick();
             }
@@ -140,11 +140,11 @@ namespace NeuroTouhouLike
 
         private void UpdatePlayerBullets(float delta)
         {
-            foreach(PlayerBullet bullet in PlayerBullets)
+            foreach (PlayerBullet bullet in PlayerBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
                 PlayerBullets = PlayerBullets.Where(bullet => bullet.Position.Y + PLAYER_BULLET_HITBOX_SIZE * 2 >= PlayAreaRect.Position.Y).ToList();
-                foreach(var enemy in Enemies)
+                foreach (var enemy in Enemies)
                 {
                     if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
                     {
@@ -156,15 +156,15 @@ namespace NeuroTouhouLike
         }
         private void PlayerShoot()
         {
-            if(Raylib.IsKeyDown(KeyboardKey.Z))
+            if (Raylib.IsKeyDown(KeyboardKey.Z))
             {
-                if(FireFrames % PLAYER_FIRERATE == 0)
+                if (FireFrames % PLAYER_FIRERATE == 0)
                 {
                     PlayerBullets.Add(new PlayerBullet
                     {
                         Position = PlayerPos,
                         Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
-                    }); 
+                    });
                 }
                 FireFrames++;
             }
@@ -194,7 +194,7 @@ namespace NeuroTouhouLike
             }
             Focused = Raylib.IsKeyDown(KeyboardKey.LeftShift);
 
-            if(Direction != Vector2.Zero)
+            if (Direction != Vector2.Zero)
                 Direction = Vector2.Normalize(Direction);
             PlayerPos += delta * Direction * PLAYER_SPEED * (1 - Convert.ToInt32(Focused) * FOCUSED_SPEED_COEFF);
 
@@ -229,17 +229,18 @@ namespace NeuroTouhouLike
 
         public void DebugButton()
         {
-            if(Raylib.IsKeyPressed(KeyboardKey.D))
+            if (Raylib.IsKeyPressed(KeyboardKey.D))
             {
                 //Place breakpoint here
                 var a = 0;
             }
         }
-        private void PowerCollisionCheck(){
+        private void PowerCollisionCheck()
+        {
             foreach (var power in PowerUps)
             {
                 bool collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
-                if (collision) 
+                if (collision)
                 {
                     power.Active = false;
                     int gains = 100 * (int)(25 + 50 * (VisibleScreenRect.Height - power.Position.Y) / power.Position.Y);
@@ -285,7 +286,7 @@ namespace NeuroTouhouLike
 
         void DrawPlayerBullets()
         {
-            foreach(var bullet in PlayerBullets)
+            foreach (var bullet in PlayerBullets)
             {
                 Raylib.DrawCircleV(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, Color.White);
             }
@@ -298,7 +299,7 @@ namespace NeuroTouhouLike
         }
         void DrawEnemies()
         {
-            foreach(Enemy enemy in Enemies)
+            foreach (Enemy enemy in Enemies)
             {
                 Raylib.DrawCircleV(enemy.Position, enemy.HitboxSize, Color.Violet);
             }
@@ -306,10 +307,10 @@ namespace NeuroTouhouLike
 
         void DrawEnemyBullets()
         {
-            foreach(EnemyBullet bullet in EnemyBullets)
+            foreach (EnemyBullet bullet in EnemyBullets)
             {
                 Raylib.DrawCircleV(bullet.Position, bullet.Raidus, Color.SkyBlue);
-            }    
+            }
         }
     }
 }
