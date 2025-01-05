@@ -91,13 +91,14 @@ namespace NeuroTouhouLike
             DebugButton();
             UpdatePowerUp(delta);
         }
-            
+
         //It's only temporaly static, until Program.cs is refactored
         public static void Initiate()
         {
             //TODO: TextureLoader class or something like that
-            GameFrameUITexture = Raylib.LoadTexture("UI/GameFrame.png");
-            PlayerTexture = Raylib.LoadTexture("Sprites/Neuro.png");
+            var exeDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            GameFrameUITexture = Raylib.LoadTexture(exeDirectory + "UI/GameFrame.png");
+            PlayerTexture = Raylib.LoadTexture(exeDirectory + "Sprites/Neuro.png");
         }
 
         public void SpawnEnemyBullet(EnemyBullet bullet)
