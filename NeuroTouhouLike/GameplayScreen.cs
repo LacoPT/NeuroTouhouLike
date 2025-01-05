@@ -96,7 +96,7 @@ namespace NeuroTouhouLike
         public static void Initiate()
         {
             //TODO: TextureLoader class or something like that
-            var exeDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string exeDirectory = AppDomain.CurrentDomain.BaseDirectory;
             GameFrameUITexture = Raylib.LoadTexture(exeDirectory + "UI/GameFrame.png");
             PlayerTexture = Raylib.LoadTexture(exeDirectory + "Sprites/Neuro.png");
         }
