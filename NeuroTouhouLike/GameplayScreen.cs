@@ -41,16 +41,6 @@ namespace NeuroTouhouLike
         readonly static Rectangle VisibleScreenRect = new(350, 50, 650, 980);
         readonly static Rectangle PlayAreaRect = VisibleScreenRect.Grow(PLAYER_HITBOX_SIZE);
 
-        //Screen parameters
-        //readonly static float MOSTLEFT = PlayAreaRect.X;
-        //readonly static float MOSTRIGHT = PlayAreaRect.Y;
-        //readonly static float MOSTTOP = PlayAreaRect.X + PlayAreaRect.Width;
-        //readonly static float MOSTBOTTOM = PlayAreaRect.Y + PlayAreaRect.Height;
-
-        //The playfield parameters
-        //readonly static Vector2 SCREEN_BORDER_MIN = new Vector2(MOSTLEFT, MOSTTOP);
-        //readonly static Vector2 SCREEN_BORDER_MAX = new Vector2(MOSTRIGHT, MOSTBOTTOM);
-
 
         readonly static Vector2 START_POS = PlayAreaRect.GetCenter();
         readonly static Vector2 GRAVITY = new Vector2(0, 500);

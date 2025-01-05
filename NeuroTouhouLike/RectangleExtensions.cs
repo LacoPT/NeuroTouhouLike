@@ -66,5 +66,11 @@ namespace NeuroTouhouLike
         public static bool HasPoint(this Rectangle rect, Vector2 Point) =>
           rect.X <= Point.X && Point.X < rect.BottomRightCorner().X &&
           rect.Y <= Point.Y && Point.Y < rect.BottomRightCorner().Y;
+
+        /// <summary>
+        /// Returns a new vector with all components clamped between the edges of this rectangle.
+        /// </summary>
+        public static Vector2 ClampPoint(this Rectangle rect, Vector2 Point) =>
+          Vector2.Clamp(Point, rect.TopLeftCorner(), rect.BottomRightCorner());
     }
 }
