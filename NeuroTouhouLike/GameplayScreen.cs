@@ -14,8 +14,7 @@ namespace NeuroTouhouLike
     public class GameplayScreen : IGameScreen
     {
         //Constants
-        //Player paremeters
-
+        //Player parameters
         const int PLAYER_HITBOX_SIZE = 7;
         const int PLAYER_SPEED = 325;
         const int PLAYER_FIRERATE = 4;
@@ -28,7 +27,6 @@ namespace NeuroTouhouLike
         readonly static Rectangle PLAYER_TEXTURE_SOURCE_RECT = new(Vector2.Zero, SourceSize);
         static Rectangle PLAYER_TEXTURE_RECT = new(Vector2.Zero, TextureSize);
 
-        const int PICKUP_JUMP_STRENGTH = 250;
         readonly static Vector2[] Directions =
         [
             new Vector2(1, 0),
@@ -36,24 +34,34 @@ namespace NeuroTouhouLike
             new Vector2(-1, 0),
             new Vector2(0, -1),
         ];
+        //Game frame and UI parameters
         readonly static Color BGColor = new(227, 122, 147, 255);
         readonly static Rectangle VisibleScreenRect = new(350, 50, 650, 980);
         readonly static Rectangle PlayAreaRect = VisibleScreenRect.Grow(-PLAYER_HITBOX_SIZE);
-
-
         readonly static Vector2 START_POS = PlayAreaRect.GetCenter() + new Vector2(0, PlayAreaRect.Height / 3);
+
+
+        //pickup parameters
         readonly static Vector2 GRAVITY = new Vector2(0, 500);
         readonly static Vector2 MIN_PICKUP_VELOCITY = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
         readonly static Vector2 MAX_PICKUP_VELOCITY = new Vector2(float.PositiveInfinity, 400);
+        const int PICKUP_JUMP_STRENGTH = 250;
 
-        public static Texture2D PLAYER_TEXTURE;
 
+        //fields that need initialization (usually after the  OpenGL context created)
+        public static Texture2D PlayerTexture;
+        public static Texture2D GameFrameUITexture;
+
+
+        //variables
         Vector2 PlayerPos = START_POS;
         //Collections for game enteties
         List<PowerUp> PowerUps = [];
         List<PlayerBullet> PlayerBullets = [];
         List<EnemyBullet> EnemyBullets = [];
         List<Enemy> Enemies = [];
+
+        //Player variables
         int FireFrames = 0;
         float Points = 0;
         bool Focused = false;
@@ -84,9 +92,12 @@ namespace NeuroTouhouLike
             UpdatePowerUp(delta);
         }
             
-        public void Initiate()
+        //It's only temporaly static, until Program.cs is refactored
+        public static void Initiate()
         {
-
+            //TODO: TextureLoader class or something like that
+            GameFrameUITexture = Raylib.LoadTexture("UI/GameFrame.png");
+            PlayerTexture = Raylib.LoadTexture("Sprites/Neuro.png");
         }
 
         public void SpawnEnemyBullet(EnemyBullet bullet)
@@ -240,7 +251,7 @@ namespace NeuroTouhouLike
         void DrawUI()
         {
             //This shit is legendary shit
-            Raylib.DrawRectangle(250, 0, 100, GlobalVariables.WINDOW_HEIGTH, BGColor);
+            /*Raylib.DrawRectangle(250, 0, 100, GlobalVariables.WINDOW_HEIGTH, BGColor);
             Raylib.DrawRectangle(250 + 100, 0, (int)VisibleScreenRect.Width, 50, BGColor);
             Raylib.DrawRectangle(250 + 100, GlobalVariables.WINDOW_HEIGTH - 50, (int)VisibleScreenRect.Width, 50, BGColor);
             Raylib.DrawRectangle(
@@ -248,7 +259,8 @@ namespace NeuroTouhouLike
               0,
               GlobalVariables.WINDOW_WIDTH - 100 - (int)VisibleScreenRect.Width - 500,
               GlobalVariables.WINDOW_HEIGTH, BGColor
-            );
+            );*/
+            Raylib.DrawTexture(GameFrameUITexture, 250, 0, Color.White);
         }
 
         void DrawPower()
@@ -262,7 +274,7 @@ namespace NeuroTouhouLike
         void DrawPlayer()
         {
             PLAYER_TEXTURE_RECT.Position = PlayerPos;
-            Raylib.DrawTexturePro(PLAYER_TEXTURE, PLAYER_TEXTURE_SOURCE_RECT, PLAYER_TEXTURE_RECT, TextureSize / 2, 0, Color.White);
+            Raylib.DrawTexturePro(PlayerTexture, PLAYER_TEXTURE_SOURCE_RECT, PLAYER_TEXTURE_RECT, TextureSize / 2, 0, Color.White);
         }
 
         private void DrawPlayerHitbox()
