@@ -38,28 +38,11 @@ namespace NeuroTouhouLike
         ];
         readonly static Color BGColor = new(227, 122, 147, 255);
         //x left, x right, y top, y bottom
-        readonly static float[] ScreenBorders =
-        [
-            350,
-            1000,
-            50,
-            1030
-        ];
-
-        //Screen parameters
-        readonly static float MOSTLEFT = ScreenBorders[0] + PLAYER_HITBOX_SIZE;
-        readonly static float MOSTRIGHT = ScreenBorders[1] - PLAYER_HITBOX_SIZE;
-        readonly static float MOSTTOP = ScreenBorders[2] + PLAYER_HITBOX_SIZE;
-        readonly static float MOSTBOTTOM = ScreenBorders[3] - PLAYER_HITBOX_SIZE;
-
-        //The playfield parameters
-        readonly static float SCREEN_WIDTH = ScreenBorders[1] - ScreenBorders[0];
-        readonly static float SCREEN_HEIGHT = ScreenBorders[3] - ScreenBorders[2];
-        readonly static Vector2 SCREEN_BORDER_MIN = new Vector2(MOSTLEFT, MOSTTOP);
-        readonly static Vector2 SCREEN_BORDER_MAX = new Vector2(MOSTRIGHT, MOSTBOTTOM);
+        readonly static Rectangle VisibleScreenRect = new(350, 50, 650, 980);
+        readonly static Rectangle PlayAreaRect = VisibleScreenRect.Grow(-PLAYER_HITBOX_SIZE);
 
 
-        readonly static Vector2 START_POS = new Vector2( MOSTLEFT + SCREEN_WIDTH / 2, MOSTBOTTOM - SCREEN_HEIGHT / 6 );
+        readonly static Vector2 START_POS = PlayAreaRect.GetCenter();
         readonly static Vector2 GRAVITY = new Vector2(0, 500);
         readonly static Vector2 MIN_PICKUP_VELOCITY = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
         readonly static Vector2 MAX_PICKUP_VELOCITY = new Vector2(float.PositiveInfinity, 400);
@@ -67,7 +50,7 @@ namespace NeuroTouhouLike
 
         public static Texture2D PLAYER_TEXTURE;
 
-        Vector2 PlayerPos = START_POS;
+        Vector2 PlayerPos = PlayAreaRect.GetCenter();
         List<PowerUp> powerUps = [];
         List<PlayerBullet> playerBullets = [];
         List<EnemyBullet> enemyBullets = [];
@@ -132,10 +115,7 @@ namespace NeuroTouhouLike
         }
         
         bool IsBulletWithinScreen(EnemyBullet bullet) =>
-           bullet.Position.X >= MOSTLEFT - bullet.Raidus * 2
-        && bullet.Position.X <= MOSTRIGHT + bullet.Raidus * 2
-        && bullet.Position.Y >= MOSTTOP - bullet.Raidus * 2
-        && bullet.Position.Y <= MOSTBOTTOM + bullet.Raidus * 2;
+          PlayAreaRect.Grow(bullet.Raidus).HasPoint(bullet.Position);
 
         private void UpdateEnemies()
         {
@@ -151,7 +131,7 @@ namespace NeuroTouhouLike
             foreach(PlayerBullet bullet in playerBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
-                playerBullets = playerBullets.Where(bullet => bullet.Position.Y + PLAYER_BULLET_HITBOX_SIZE * 2 >= MOSTTOP).ToList();
+                playerBullets = playerBullets.Where(bullet => bullet.Position.Y + PLAYER_BULLET_HITBOX_SIZE * 2 >= PlayAreaRect.Position.Y).ToList();
                 foreach(var enemy in enemies)
                 {
                     if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
@@ -206,7 +186,7 @@ namespace NeuroTouhouLike
                 Direction = Vector2.Normalize(Direction);
             PlayerPos += delta * Direction * PLAYER_SPEED * (1 - Convert.ToInt32(focused) * FOCUSED_SPEED_COEFF);
 
-            PlayerPos = Vector2.Clamp(PlayerPos, SCREEN_BORDER_MIN, SCREEN_BORDER_MAX);
+            PlayerPos = PlayAreaRect.ClampPoint(PlayerPos);
         }
         public void PowerUpTest(float delta)
         {
@@ -214,7 +194,7 @@ namespace NeuroTouhouLike
             {
                 var power = new PowerUp
                 {
-                    Position = new Vector2 ( MOSTLEFT + SCREEN_WIDTH / 2, MOSTTOP + SCREEN_HEIGHT / 2 ),
+                    Position = PlayAreaRect.GetCenter(),
                     Active = true,
                 };
 
@@ -228,7 +208,7 @@ namespace NeuroTouhouLike
                 power.Position += power.Velocity * delta;
                 power.Velocity += GRAVITY * delta;
                 power.Velocity = Vector2.Clamp(power.Velocity, MIN_PICKUP_VELOCITY, MAX_PICKUP_VELOCITY);
-                if (power.Position.Y >= MOSTBOTTOM)
+                if (power.Position.Y >= PlayAreaRect.BottomRightCorner().Y)
                     power.Active = false;
             }
             PowerCollisionCheck();
@@ -250,7 +230,7 @@ namespace NeuroTouhouLike
                 if (collision) 
                 {
                     power.Active = false;
-                    int gains = 100 * (int)(25 + 50 * (SCREEN_HEIGHT - power.Position.Y) / power.Position.Y);
+                    int gains = 100 * (int)(25 + 50 * (VisibleScreenRect.Height - power.Position.Y) / power.Position.Y);
                     points += gains;
                 }
             }
@@ -260,9 +240,14 @@ namespace NeuroTouhouLike
         {
             //This shit is legendary shit
             Raylib.DrawRectangle(250, 0, 100, GlobalVariables.WINDOW_HEIGTH, BGColor);
-            Raylib.DrawRectangle(250 + 100, 0, (int)SCREEN_WIDTH, 50, BGColor);
-            Raylib.DrawRectangle(250 + 100, GlobalVariables.WINDOW_HEIGTH - 50, (int)SCREEN_WIDTH, 50, BGColor);
-            Raylib.DrawRectangle(250 + 100 + (int)SCREEN_WIDTH, 0, GlobalVariables.WINDOW_WIDTH - 100 - (int)SCREEN_WIDTH - 500, GlobalVariables.WINDOW_HEIGTH, BGColor);
+            Raylib.DrawRectangle(250 + 100, 0, (int)VisibleScreenRect.Width, 50, BGColor);
+            Raylib.DrawRectangle(250 + 100, GlobalVariables.WINDOW_HEIGTH - 50, (int)VisibleScreenRect.Width, 50, BGColor);
+            Raylib.DrawRectangle(
+              250 + 100 + (int)VisibleScreenRect.Width,
+              0,
+              GlobalVariables.WINDOW_WIDTH - 100 - (int)VisibleScreenRect.Width - 500,
+              GlobalVariables.WINDOW_HEIGTH, BGColor
+            );
         }
 
         void DrawPower()
