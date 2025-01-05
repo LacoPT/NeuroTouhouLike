@@ -21,7 +21,7 @@ namespace NeuroTouhouLike
             while (!Raylib.WindowShouldClose())
             {
                 float delta = Raylib.GetFrameTime();
-                currentScreen.Proccess(delta);
+                currentScreen.Process(delta);
                 Raylib.BeginDrawing();
 
                 currentScreen.Draw();
