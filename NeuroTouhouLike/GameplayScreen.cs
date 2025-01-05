@@ -186,7 +186,7 @@ namespace NeuroTouhouLike
                 Direction = Vector2.Normalize(Direction);
             PlayerPos += delta * Direction * PLAYER_SPEED * (1 - Convert.ToInt32(focused) * FOCUSED_SPEED_COEFF);
 
-            PlayerPos = Vector2.Clamp(PlayerPos, PlayAreaRect.TopLeftCorner(), PlayAreaRect.BottomRightCorner());
+            PlayerPos = PlayAreaRect.ClampPoint(PlayerPos);
         }
         public void PowerUpTest(float delta)
         {
