@@ -16,6 +16,9 @@ namespace NeuroTouhouLike
 
         /// <summary>
         /// Returns the position of the bottom right corner of the rectangle.
+        /// <code>
+        ///   new Rectangle(10, 10, 90, 90).BottomRightCorner() // returns Vector2(100, 100)
+        /// </code>
         /// </summary>
         public static Vector2 BottomRightCorner(this Rectangle rect) => rect.Position + rect.Size;
 
