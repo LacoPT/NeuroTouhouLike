@@ -49,7 +49,7 @@ namespace NeuroTouhouLike
         /// </summary>
         public static Rectangle Grow(this Rectangle rect, float amount) => new(
             rect.Position - new Vector2(amount, amount),
-            rect.Size + new Vector2(amount, amount)
+            rect.Size + new Vector2(amount, amount) * 2f
         );
 
         /// <summary>

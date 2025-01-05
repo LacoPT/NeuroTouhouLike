@@ -39,7 +39,7 @@ namespace NeuroTouhouLike
         readonly static Color BGColor = new(227, 122, 147, 255);
         //x left, x right, y top, y bottom
         readonly static Rectangle VisibleScreenRect = new(350, 50, 650, 980);
-        readonly static Rectangle PlayAreaRect = VisibleScreenRect.Grow(PLAYER_HITBOX_SIZE);
+        readonly static Rectangle PlayAreaRect = VisibleScreenRect.Grow(-PLAYER_HITBOX_SIZE);
 
 
         readonly static Vector2 START_POS = PlayAreaRect.GetCenter();
