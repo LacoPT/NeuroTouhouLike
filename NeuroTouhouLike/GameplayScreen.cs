@@ -23,7 +23,7 @@ namespace NeuroTouhouLike
         const float FOCUSED_SPEED_COEFF = 0.4f;
 
         readonly static Vector2 SourceSize = new Vector2(200, 300);
-        readonly static Vector2 TextureSize = new Vector2(75, 112.5f);
+        readonly static Vector2 TextureSize = new Vector2(75, 100);
         readonly static Rectangle PLAYER_TEXTURE_SOURCE_RECT = new(Vector2.Zero, SourceSize);
         static Rectangle PLAYER_TEXTURE_RECT = new(Vector2.Zero, TextureSize);
 
@@ -135,6 +135,7 @@ namespace NeuroTouhouLike
             foreach (Enemy enemy in Enemies)
             {
                 enemy.PatternTick();
+                enemy.UpdatePosition(enemy.Position + new Vector2(0, 1));
             }
             Enemies = Enemies.Where(enemy => enemy.HP > 0).ToList();
         }
@@ -163,7 +164,12 @@ namespace NeuroTouhouLike
                 {
                     PlayerBullets.Add(new PlayerBullet
                     {
-                        Position = PlayerPos,
+                        Position = PlayerPos + new Vector2(6, 0),
+                        Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
+                    }); 
+                    PlayerBullets.Add(new PlayerBullet
+                    {
+                        Position = PlayerPos - new Vector2(6, 0),
                         Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
                     });
                 }
