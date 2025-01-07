@@ -169,28 +169,28 @@ namespace NeuroTouhouLike
         }
         private void PlayerControl(float delta)
         {
-            Vector2 Direction = Vector2.Zero;
+            Vector2 direction = Vector2.Zero;
             if (Raylib.IsKeyDown(KeyboardKey.Right))
             {
-                Direction += Directions[0];
+                direction += Directions[0];
             }
             if (Raylib.IsKeyDown(KeyboardKey.Down))
             {
-                Direction += Directions[1];
+                direction += Directions[1];
             }
             if (Raylib.IsKeyDown(KeyboardKey.Left))
             {
-                Direction += Directions[2];
+                direction += Directions[2];
             }
             if (Raylib.IsKeyDown(KeyboardKey.Up))
             {
-                Direction += Directions[3];
+                direction += Directions[3];
             }
             Focused = Raylib.IsKeyDown(KeyboardKey.LeftShift);
 
-            if (Direction != Vector2.Zero)
-                Direction = Vector2.Normalize(Direction);
-            PlayerPos += delta * Direction * PLAYER_SPEED * (1 - Convert.ToInt32(Focused) * FOCUSED_SPEED_COEFF);
+            if (direction != Vector2.Zero)
+                direction = Vector2.Normalize(direction);
+            PlayerPos += delta * direction * PLAYER_SPEED * (1 - Convert.ToInt32(Focused) * FOCUSED_SPEED_COEFF);
 
             PlayerPos = PlayAreaRect.ClampPoint(PlayerPos);
         }
