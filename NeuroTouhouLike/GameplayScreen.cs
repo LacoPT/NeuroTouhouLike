@@ -15,10 +15,17 @@ namespace NeuroTouhouLike
         public const int PlayerBulletHitboxSize = 5;
         public const float FocusedSpeedCoefficient = 0.4f;
 
+<<<<<<< HEAD
         public static readonly Vector2 SourceSize = new(200, 300);
         public static readonly Vector2 TextureSize = new(75, 112.5f);
         public static readonly Rectangle PlayerTextureSourceRect = new(Vector2.Zero, SourceSize);
         public static Rectangle PlayerTextureRect = new(Vector2.Zero, TextureSize);
+=======
+        readonly static Vector2 SourceSize = new Vector2(200, 300);
+        readonly static Vector2 TextureSize = new Vector2(75, 100);
+        readonly static Rectangle PLAYER_TEXTURE_SOURCE_RECT = new(Vector2.Zero, SourceSize);
+        static Rectangle PLAYER_TEXTURE_RECT = new(Vector2.Zero, TextureSize);
+>>>>>>> 778082ab6877879a35afbc04339adbcac291225c
 
         public static readonly Vector2[] Directions =
         [
@@ -124,6 +131,7 @@ namespace NeuroTouhouLike
             foreach (Enemy enemy in Enemies)
             {
                 enemy.PatternTick();
+                enemy.UpdatePosition(enemy.Position + new Vector2(0, 1));
             }
             Enemies = [.. Enemies.Where(static enemy => enemy.HP > 0)];
         }
@@ -154,8 +162,18 @@ namespace NeuroTouhouLike
                 {
                     PlayerBullets.Add(new PlayerBullet
                     {
+<<<<<<< HEAD
                         Position = PlayerPos,
                         Velocity = new Vector2(0, -PlayerBulletVelocity)
+=======
+                        Position = PlayerPos + new Vector2(6, 0),
+                        Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
+                    }); 
+                    PlayerBullets.Add(new PlayerBullet
+                    {
+                        Position = PlayerPos - new Vector2(6, 0),
+                        Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
+>>>>>>> 778082ab6877879a35afbc04339adbcac291225c
                     });
                 }
                 FireFrames++;
