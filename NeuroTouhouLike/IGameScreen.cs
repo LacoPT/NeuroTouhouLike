@@ -5,10 +5,11 @@
         /// <summary>
         /// Main game loop method used for graphic updates
         /// </summary>
-        public void Draw();
+        void Draw();
+
         /// <summary>
-        /// Main game loop method used for controls and collision updates 
+        /// Main game loop method used for controls and collision updates
         /// </summary>
-        public void Process(float delta);
+        void Process(float delta);
     }
 }

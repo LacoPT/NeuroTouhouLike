@@ -2,7 +2,7 @@
 
 namespace NeuroTouhouLike
 {
-    public class PowerUp
+    internal class PowerUp
     {
         public Vector2 Position;
         public bool Active;

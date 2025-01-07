@@ -1,8 +1,9 @@
-﻿namespace NeuroTouhouLike
+﻿using System.Numerics;
+
+namespace NeuroTouhouLike
 {
     public static class GlobalVariables
     {
-        public const int WINDOW_WIDTH = 1920;
-        public const int WINDOW_HEIGTH = 1080;
+        public static readonly Vector2 WindowSize = new(1920, 1080);
     }
 }

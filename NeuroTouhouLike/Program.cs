@@ -4,27 +4,25 @@ namespace NeuroTouhouLike
 {
     internal class Program
     {
-        const int WINDOW_WIDTH = GlobalVariables.WINDOW_WIDTH;
-        const int WINDOW_HEIGHT = GlobalVariables.WINDOW_HEIGTH;
-        const string TITLE = "Neuro game :D";
-        static IGameScreen currentScreen = new GameplayScreen();
-        static void Main(string[] args)
+        public const string Title = "Neuro game :D";
+        public static IGameScreen CurrentScreen = new GameplayScreen();
+        public static void Main(string[] args)
         {
             Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
-            Raylib.InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, TITLE);
+            Raylib.InitWindow((int)GlobalVariables.WindowSize.X, (int)GlobalVariables.WindowSize.Y, Title);
             Raylib.SetTargetFPS(60);
             //TODO:Сделать это нормально, без лишних кастов
-            BulletHell.SetGameplayScreen((GameplayScreen)currentScreen);
+            BulletHell.SetGameplayScreen((GameplayScreen)CurrentScreen);
             BulletHell.SpawnEnemy(new Enemy());
             GameplayScreen.Initiate();
 
             while (!Raylib.WindowShouldClose())
             {
                 float delta = Raylib.GetFrameTime();
-                currentScreen.Process(delta);
+                CurrentScreen.Process(delta);
                 Raylib.BeginDrawing();
 
-                currentScreen.Draw();
+                CurrentScreen.Draw();
 
                 Raylib.EndDrawing();
             }

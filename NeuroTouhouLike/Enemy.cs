@@ -2,25 +2,25 @@
 
 namespace NeuroTouhouLike
 {
-    public class Enemy
+    internal class Enemy
     {
         public int HP { get; private set; } = 200;
         public readonly int HitboxSize = 50;
-        public readonly Pattern pattern = new TestPattern(20);
+        public readonly Pattern Pattern = new TestPattern(20);
         public Vector2 Position { get; private set; }
 
         public void PatternTick()
         {
-            pattern.Process(this);
+            Pattern.Process(this);
         }
 
         public void UpdatePosition(Vector2 newPos)
         {
             Position = newPos;
         }
-        public void Hurt(int Amount)
+        public void Hurt(int amount)
         {
-            HP -= Amount;
+            HP -= amount;
         }
     }
 }

@@ -4,23 +4,23 @@ using Raylib_cs;
 
 namespace NeuroTouhouLike
 {
-    public class GameplayScreen : IGameScreen
+    internal class GameplayScreen : IGameScreen
     {
         //Constants
         //Player parameters
-        const int PLAYER_HITBOX_SIZE = 7;
-        const int PLAYER_SPEED = 325;
-        const int PLAYER_FIRERATE = 4;
-        const int PLAYER_BULLET_VELOCITY = 1200;
-        const int PLAYER_BULLET_HITBOX_SIZE = 5;
-        const float FOCUSED_SPEED_COEFF = 0.4f;
+        public const int PlayerHitboxSize = 7;
+        public const int PlayerSpeed = 325;
+        public const int PlayerFirerate = 4;
+        public const int PlayerBulletVelocity = 1200;
+        public const int PlayerBulletHitboxSize = 5;
+        public const float FocusedSpeedCoefficient = 0.4f;
 
-        readonly static Vector2 SourceSize = new Vector2(200, 300);
-        readonly static Vector2 TextureSize = new Vector2(75, 112.5f);
-        readonly static Rectangle PLAYER_TEXTURE_SOURCE_RECT = new(Vector2.Zero, SourceSize);
-        static Rectangle PLAYER_TEXTURE_RECT = new(Vector2.Zero, TextureSize);
+        public static readonly Vector2 SourceSize = new(200, 300);
+        public static readonly Vector2 TextureSize = new(75, 112.5f);
+        public static readonly Rectangle PlayerTextureSourceRect = new(Vector2.Zero, SourceSize);
+        public static Rectangle PlayerTextureRect = new(Vector2.Zero, TextureSize);
 
-        readonly static Vector2[] Directions =
+        public static readonly Vector2[] Directions =
         [
             new Vector2(1, 0),
             new Vector2(0, 1),
@@ -28,36 +28,35 @@ namespace NeuroTouhouLike
             new Vector2(0, -1),
         ];
         //Game frame and UI parameters
-        readonly static Color BGColor = new(227, 122, 147, 255);
-        readonly static Rectangle VisibleScreenRect = new(350, 50, 650, 980);
-        readonly static Rectangle PlayAreaRect = VisibleScreenRect.Grow(-PLAYER_HITBOX_SIZE);
-        readonly static Vector2 START_POS = PlayAreaRect.GetCenter() + new Vector2(0, PlayAreaRect.Height / 3);
+        public static readonly Color BGColor = new(227, 122, 147, 255);
+        public static readonly Rectangle VisibleScreenRect = new(350, 50, 650, 980);
+        public static readonly Rectangle PlayAreaRect = VisibleScreenRect.Grow(-PlayerHitboxSize);
+        public static readonly Vector2 StartPos = PlayAreaRect.GetCenter() + new Vector2(0, PlayAreaRect.Height / 3);
 
 
         //pickup parameters
-        readonly static Vector2 GRAVITY = new Vector2(0, 500);
-        readonly static Vector2 MIN_PICKUP_VELOCITY = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
-        readonly static Vector2 MAX_PICKUP_VELOCITY = new Vector2(float.PositiveInfinity, 400);
-        const int PICKUP_JUMP_STRENGTH = 250;
+        public static readonly Vector2 Gravity = new(0, 500);
+        public static readonly Vector2 MinPickupVelocity = new(float.NegativeInfinity, float.NegativeInfinity);
+        public static readonly Vector2 MaxPickupVelocity = new(float.PositiveInfinity, 400);
+        public const int PickupJumpStrength = 250;
 
 
         //fields that need initialization (usually after the  OpenGL context created)
-        public static Texture2D PlayerTexture;
-        public static Texture2D GameFrameUITexture;
-
+        private static Texture2D PlayerTexture;
+        private static Texture2D GameFrameUITexture;
 
         //variables
-        Vector2 PlayerPos = START_POS;
+        public Vector2 PlayerPos = StartPos;
         //Collections for game enteties
-        List<PowerUp> PowerUps = [];
-        List<PlayerBullet> PlayerBullets = [];
-        List<EnemyBullet> EnemyBullets = [];
-        List<Enemy> Enemies = [];
+        public List<PowerUp> PowerUps = [];
+        public List<PlayerBullet> PlayerBullets = [];
+        public List<EnemyBullet> EnemyBullets = [];
+        public List<Enemy> Enemies = [];
 
         //Player variables
-        int FireFrames = 0;
-        float Points = 0;
-        bool Focused = false;
+        public int FireFrames;
+        public float Points;
+        public bool Focused;
 
         public void Draw()
         {
@@ -85,7 +84,7 @@ namespace NeuroTouhouLike
             UpdatePowerUp(delta);
         }
 
-        //It's only temporaly static, until Program.cs is refactored
+        //It's only temporaly public static, until Program.cs is refactored
         public static void Initiate()
         {
             //TODO: TextureLoader class or something like that
@@ -94,21 +93,18 @@ namespace NeuroTouhouLike
             PlayerTexture = Raylib.LoadTexture(exeDirectory + "Sprites/Neuro.png");
         }
 
-        public void SpawnEnemyBullet(EnemyBullet bullet)
-        {
-            EnemyBullets.Add(bullet);
-        }
+        public void SpawnEnemyBullet(EnemyBullet bullet) => EnemyBullets.Add(bullet);
 
         public void SpawnEnemy(Enemy enemy)
         {
             Enemies.Add(enemy);
-            enemy.UpdatePosition(new Vector2(START_POS.X, START_POS.Y / 6 * 2));
+            enemy.UpdatePosition(new Vector2(StartPos.X, StartPos.Y / 6 * 2));
         }
 
         public void SpawnPickup(PowerUp power)
         {
             PowerUps.Add(power);
-            power.Velocity = new Vector2(0, -PICKUP_JUMP_STRENGTH);
+            power.Velocity = new Vector2(0, -PickupJumpStrength);
         }
 
         private void UpdateEnemyBullets(float delta)
@@ -117,10 +113,10 @@ namespace NeuroTouhouLike
             {
                 bullet.Position += bullet.Velocity * delta;
             }
-            EnemyBullets = EnemyBullets.Where(IsBulletWithinScreen).ToList();
+            EnemyBullets = [.. EnemyBullets.Where(IsBulletOnScreen)];
         }
 
-        bool IsBulletWithinScreen(EnemyBullet bullet) =>
+        public static bool IsBulletOnScreen(EnemyBullet bullet) =>
           PlayAreaRect.Grow(bullet.Raidus).HasPoint(bullet.Position);
 
         private void UpdateEnemies()
@@ -129,7 +125,7 @@ namespace NeuroTouhouLike
             {
                 enemy.PatternTick();
             }
-            Enemies = Enemies.Where(enemy => enemy.HP > 0).ToList();
+            Enemies = [.. Enemies.Where(static enemy => enemy.HP > 0)];
         }
 
         private void UpdatePlayerBullets(float delta)
@@ -137,10 +133,12 @@ namespace NeuroTouhouLike
             foreach (PlayerBullet bullet in PlayerBullets)
             {
                 bullet.Position += bullet.Velocity * delta;
-                PlayerBullets = PlayerBullets.Where(bullet => bullet.Position.Y + PLAYER_BULLET_HITBOX_SIZE * 2 >= PlayAreaRect.Position.Y).ToList();
+                PlayerBullets = PlayerBullets
+                    .Where(static bullet => bullet.Position.Y + (PlayerBulletHitboxSize * 2) >= PlayAreaRect.Position.Y)
+                    .ToList();
                 foreach (Enemy enemy in Enemies)
                 {
-                    if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
+                    if (Raylib.CheckCollisionCircles(bullet.Position, PlayerBulletHitboxSize, enemy.Position, enemy.HitboxSize))
                     {
                         bullet.Position = new Vector2(0, 0);
                         enemy.Hurt(1);
@@ -152,12 +150,12 @@ namespace NeuroTouhouLike
         {
             if (Raylib.IsKeyDown(KeyboardKey.Z))
             {
-                if (FireFrames % PLAYER_FIRERATE == 0)
+                if (FireFrames % PlayerFirerate == 0)
                 {
                     PlayerBullets.Add(new PlayerBullet
                     {
                         Position = PlayerPos,
-                        Velocity = new Vector2(0, -PLAYER_BULLET_VELOCITY)
+                        Velocity = new Vector2(0, -PlayerBulletVelocity)
                     });
                 }
                 FireFrames++;
@@ -189,8 +187,11 @@ namespace NeuroTouhouLike
             Focused = Raylib.IsKeyDown(KeyboardKey.LeftShift);
 
             if (direction != Vector2.Zero)
+            {
                 direction = Vector2.Normalize(direction);
-            PlayerPos += delta * direction * PLAYER_SPEED * (1 - Convert.ToInt32(Focused) * FOCUSED_SPEED_COEFF);
+            }
+
+            PlayerPos += delta * direction * PlayerSpeed * (1 - (Convert.ToInt32(Focused) * FocusedSpeedCoefficient));
 
             PlayerPos = PlayAreaRect.ClampPoint(PlayerPos);
         }
@@ -212,13 +213,15 @@ namespace NeuroTouhouLike
             foreach (PowerUp power in PowerUps)
             {
                 power.Position += power.Velocity * delta;
-                power.Velocity += GRAVITY * delta;
-                power.Velocity = Vector2.Clamp(power.Velocity, MIN_PICKUP_VELOCITY, MAX_PICKUP_VELOCITY);
+                power.Velocity += Gravity * delta;
+                power.Velocity = Vector2.Clamp(power.Velocity, MinPickupVelocity, MaxPickupVelocity);
                 if (power.Position.Y >= PlayAreaRect.BottomRightCorner().Y)
+                {
                     power.Active = false;
+                }
             }
             PowerCollisionCheck();
-            PowerUps = PowerUps.Where(power => power.Active).ToList();
+            PowerUps = PowerUps.Where(static power => power.Active).ToList();
         }
 
         public void DebugButton()
@@ -233,17 +236,17 @@ namespace NeuroTouhouLike
         {
             foreach (PowerUp power in PowerUps)
             {
-                bool collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
+                bool collision = Raylib.CheckCollisionCircles(PlayerPos, PlayerHitboxSize, power.Position, PlayerHitboxSize);
                 if (collision)
                 {
                     power.Active = false;
-                    int gains = 100 * (int)(25 + 50 * (VisibleScreenRect.Height - power.Position.Y) / power.Position.Y);
+                    int gains = 100 * (int)(25 + (50 * (VisibleScreenRect.Height - power.Position.Y) / power.Position.Y));
                     Points += gains;
                 }
             }
         }
 
-        void DrawUI()
+        public void DrawUI()
         {
             //This shit is legendary shit
             /*Raylib.DrawRectangle(250, 0, 100, GlobalVariables.WINDOW_HEIGTH, BGColor);
@@ -258,40 +261,42 @@ namespace NeuroTouhouLike
             Raylib.DrawTexture(GameFrameUITexture, 250, 0, Color.White);
         }
 
-        void DrawPower()
+        public void DrawPower()
         {
             foreach (PowerUp power in PowerUps)
             {
-                Raylib.DrawCircleV(power.Position, PLAYER_HITBOX_SIZE, Color.Gold);
+                Raylib.DrawCircleV(power.Position, PlayerHitboxSize, Color.Gold);
             }
         }
 
-        void DrawPlayer()
+        public void DrawPlayer()
         {
-            PLAYER_TEXTURE_RECT.Position = PlayerPos;
-            Raylib.DrawTexturePro(PlayerTexture, PLAYER_TEXTURE_SOURCE_RECT, PLAYER_TEXTURE_RECT, TextureSize / 2, 0, Color.White);
+            PlayerTextureRect.Position = PlayerPos;
+            Raylib.DrawTexturePro(PlayerTexture, PlayerTextureSourceRect, PlayerTextureRect, TextureSize / 2, 0, Color.White);
         }
 
         private void DrawPlayerHitbox()
         {
             if (Focused)
-                Raylib.DrawCircleV(PlayerPos, PLAYER_HITBOX_SIZE, Color.Red);
-        }
-
-        void DrawPlayerBullets()
-        {
-            foreach (PlayerBullet bullet in PlayerBullets)
             {
-                Raylib.DrawCircleV(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, Color.White);
+                Raylib.DrawCircleV(PlayerPos, PlayerHitboxSize, Color.Red);
             }
         }
 
-        void DrawScore()
+        public void DrawPlayerBullets()
         {
-            string pointText = string.Format("Score: {0}", Points);
+            foreach (PlayerBullet bullet in PlayerBullets)
+            {
+                Raylib.DrawCircleV(bullet.Position, PlayerBulletHitboxSize, Color.White);
+            }
+        }
+
+        public void DrawScore()
+        {
+            string pointText = $"Score: {Points}";
             Raylib.DrawText(pointText, 675, 80, 20, Color.Green);
         }
-        void DrawEnemies()
+        public void DrawEnemies()
         {
             foreach (Enemy enemy in Enemies)
             {
@@ -299,7 +304,7 @@ namespace NeuroTouhouLike
             }
         }
 
-        void DrawEnemyBullets()
+        public void DrawEnemyBullets()
         {
             foreach (EnemyBullet bullet in EnemyBullets)
             {

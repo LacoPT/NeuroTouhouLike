@@ -41,7 +41,7 @@ namespace NeuroTouhouLike
 
         /// <summary>
         /// Returns a copy of this rectangle extended on all sides by the given amount.
-        /// A negative amount shrinks the rectangle instead. 
+        /// A negative amount shrinks the rectangle instead.
         /// <code>
         ///   var a = new Rectangle(4, 4, 8, 8).Grow(4); // a is Rectangle(0, 0, 16, 16)
         ///   var b = new Rectangle(0, 0, 8, 4).Grow(2); // b is Rectangle(-2, -2, 12, 8)
@@ -49,13 +49,14 @@ namespace NeuroTouhouLike
         /// </summary>
         public static Rectangle Grow(this Rectangle rect, float amount) => new(
             rect.Position - new Vector2(amount, amount),
-            rect.Size + new Vector2(amount, amount) * 2f
+            rect.Size + (new Vector2(amount, amount) * 2f)
         );
 
         /// <summary>
         /// Returns the center point of the rectangle.
         /// </summary>
-        public static Vector2 GetCenter(this Rectangle rect) => rect.Position + rect.Size / 2f;
+        public static Vector2 GetCenter(this Rectangle rect) =>
+            rect.Position + (rect.Size / 2f);
 
         /// <summary>
         /// Returns <c>true</c> if the rectangle contains the given point.
@@ -63,14 +64,14 @@ namespace NeuroTouhouLike
         /// Note: This method is not reliable for <see cref="Rectangle"/> with a negative size.
         /// Use <see cref="Abs"/> first to get a valid rectangle.
         /// </summary>
-        public static bool HasPoint(this Rectangle rect, Vector2 Point) =>
-          rect.X <= Point.X && Point.X < rect.BottomRightCorner().X &&
-          rect.Y <= Point.Y && Point.Y < rect.BottomRightCorner().Y;
+        public static bool HasPoint(this Rectangle rect, Vector2 point) =>
+          rect.X <= point.X && point.X < rect.BottomRightCorner().X &&
+          rect.Y <= point.Y && point.Y < rect.BottomRightCorner().Y;
 
         /// <summary>
         /// Returns a new vector with all components clamped between the edges of this rectangle.
         /// </summary>
-        public static Vector2 ClampPoint(this Rectangle rect, Vector2 Point) =>
-          Vector2.Clamp(Point, rect.TopLeftCorner(), rect.BottomRightCorner());
+        public static Vector2 ClampPoint(this Rectangle rect, Vector2 point) =>
+          Vector2.Clamp(point, rect.TopLeftCorner(), rect.BottomRightCorner());
     }
 }

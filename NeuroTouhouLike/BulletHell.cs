@@ -1,21 +1,12 @@
 ﻿namespace NeuroTouhouLike
 {
-    public static class BulletHell
+    internal static class BulletHell
     {
-        static GameplayScreen? gs;
+        public static GameplayScreen? GS;
 
-        public static void SpawnBullet(EnemyBullet bullet)
-        {
-            gs?.SpawnEnemyBullet(bullet);
-        }
-        public static void SetGameplayScreen(GameplayScreen screen)
-        {
-            gs = screen;
-        }
+        public static void SpawnBullet(EnemyBullet bullet) => GS?.SpawnEnemyBullet(bullet);
+        public static void SetGameplayScreen(GameplayScreen screen) => GS = screen;
 
-        public static void SpawnEnemy(Enemy enemy)
-        {
-            gs?.SpawnEnemy(enemy);
-        }
+        public static void SpawnEnemy(Enemy enemy) => GS?.SpawnEnemy(enemy);
     }
 }

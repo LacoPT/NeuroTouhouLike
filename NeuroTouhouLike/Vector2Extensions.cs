@@ -10,8 +10,8 @@ namespace NeuroTouhouLike
             float sin = MathF.Sin(angle);
 
             // Create the rotation matrix
-            float newX = vector.X * cos - vector.Y * sin;
-            float newY = vector.X * sin + vector.Y * cos;
+            float newX = (vector.X * cos) - (vector.Y * sin);
+            float newY = (vector.X * sin) + (vector.Y * cos);
 
             return new Vector2(newX, newY);
         }

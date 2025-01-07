@@ -1,8 +1,8 @@
 ﻿namespace NeuroTouhouLike
 {
-    public abstract class Pattern
+    internal abstract class Pattern
     {
-        protected int FrameCount = 0;
+        protected int FrameCount;
         public virtual void Process(Enemy enemy)
         {
             FrameCount++;
