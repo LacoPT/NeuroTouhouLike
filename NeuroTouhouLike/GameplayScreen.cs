@@ -145,7 +145,7 @@ namespace NeuroTouhouLike
             {
                 bullet.Position += bullet.Velocity * delta;
                 PlayerBullets = PlayerBullets.Where(bullet => bullet.Position.Y + PLAYER_BULLET_HITBOX_SIZE * 2 >= PlayAreaRect.Position.Y).ToList();
-                foreach (var enemy in Enemies)
+                foreach (Enemy enemy in Enemies)
                 {
                     if (Raylib.CheckCollisionCircles(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, enemy.Position, enemy.HitboxSize))
                     {
@@ -216,7 +216,7 @@ namespace NeuroTouhouLike
         }
         private void UpdatePowerUp(float delta)
         {
-            foreach (var power in PowerUps)
+            foreach (PowerUp power in PowerUps)
             {
                 power.Position += power.Velocity * delta;
                 power.Velocity += GRAVITY * delta;
@@ -233,12 +233,12 @@ namespace NeuroTouhouLike
             if (Raylib.IsKeyPressed(KeyboardKey.D))
             {
                 //Place breakpoint here
-                var a = 0;
+                int a = 0;
             }
         }
         private void PowerCollisionCheck()
         {
-            foreach (var power in PowerUps)
+            foreach (PowerUp power in PowerUps)
             {
                 bool collision = Raylib.CheckCollisionCircles(PlayerPos, PLAYER_HITBOX_SIZE, power.Position, PLAYER_HITBOX_SIZE);
                 if (collision)
@@ -267,7 +267,7 @@ namespace NeuroTouhouLike
 
         void DrawPower()
         {
-            foreach (var power in PowerUps)
+            foreach (PowerUp power in PowerUps)
             {
                 Raylib.DrawCircleV(power.Position, PLAYER_HITBOX_SIZE, Color.Gold);
             }
@@ -287,7 +287,7 @@ namespace NeuroTouhouLike
 
         void DrawPlayerBullets()
         {
-            foreach (var bullet in PlayerBullets)
+            foreach (PlayerBullet bullet in PlayerBullets)
             {
                 Raylib.DrawCircleV(bullet.Position, PLAYER_BULLET_HITBOX_SIZE, Color.White);
             }
