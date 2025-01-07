@@ -17,6 +17,11 @@
           src = ./.;
           nugetDeps = ./nuget-deps.json;
 
+          buildInputs = with pkgs; [
+            lint-staged
+            husky
+          ];
+
           runtimeDeps = with pkgs; [
             libGL
             xorg.libX11
